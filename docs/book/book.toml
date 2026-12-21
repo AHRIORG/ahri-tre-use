@@ -1,0 +1,10 @@
+[book]
+authors = ["Africa Health Research Institute"]
+title = "AHRI-TRE Workstation Handbook"
+description = "Connect to an AHRI-TRE Datastore, verify a Session and automate checks from WSL2 or Apple Silicon."
+language = "en"
+src = "src"
+
+[output.html]
+site-url = "/ahri-tre-use/"
+additional-css = ["theme/ahri-tre.css"]

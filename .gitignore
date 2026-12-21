@@ -1,0 +1,80 @@
+# Private workstation directories (relative to the repository root)
+/local/
+/downloads/
+/data/
+/exports/
+/outputs/
+/logs/
+/tmp/
+
+# Deployment handoffs, controller state and generated plans
+deployment.json
+client.toml
+client.*.toml
+client-*.toml
+!client.example.toml
+/config.toml
+/runtime.toml
+.ahri-tre-admin/
+/ahri-tre-admin/
+/handoffs/
+/plans/
+/jobs/
+/state/
+plan.json
+*-plan.json
+*.log
+
+# Secrets and local environment overrides
+.env
+.env.*
+!.env.example
+.secrets/
+secrets/
+credential
+credentials.json
+*.pem
+*.key
+*.p12
+*.pfx
+.ssh/
+id_rsa
+id_ed25519
+
+# Downloaded AHRI-TRE packages, checksums and extracted releases
+ahri-tre-[0-9]*-*-unknown-linux-gnu*
+ahri-tre-[0-9]*-*-apple-darwin*
+ahri-tre-admin-[0-9]*-*-unknown-linux-gnu*
+ahri-tre-admin-[0-9]*-*-apple-darwin*
+
+# Local data extracts and database files
+*.parquet
+*.arrow
+*.feather
+*.duckdb
+*.duckdb.wal
+*.sqlite
+*.sqlite3
+
+# Python, Julia and notebook caches (keep project files and lockfiles)
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.julia/
+*.jl.cov
+*.jl.mem
+.ipynb_checkpoints/
+
+# macOS, Windows/WSL and editor leftovers
+.DS_Store
+._*
+Thumbs.db
+*:Zone.Identifier
+*.swp
+*~
+
+# Generated mdBook preview
+/docs/book/book/

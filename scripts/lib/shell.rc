@@ -1,0 +1,28 @@
+# Only this file is loaded by the interactive Bash started by tre-use shell.
+set +o history
+readonly TRE_DEPLOYMENT CLIENT_CONFIG AHRI_TRE_PREFIX
+PS1="[tre-use:$TRE_DEPLOYMENT] \\$ "
+ahri-tre() {
+  local arg
+  for arg in "$@"; do
+    case $arg in
+      --config|--config=*) echo 'The bootstrap is fixed; exit and select another Deployment.' >&2; return 2 ;;
+    esac
+  done
+  "$AHRI_TRE_PREFIX/bin/ahri-tre" --config "$CLIENT_CONFIG" "$@"
+}
+
+# Ask while this shell still owns the terminal. Outside the PID namespace's
+# foreground group the launcher may no longer be able to read an answer.
+readonly TRE_SCRIPTS
+source "$TRE_SCRIPTS/lib/client-idle.sh"
+confirm_exit() {
+  local answer
+  if ! (set -o pipefail; client_idle "$TRE_SCRIPTS/tre"); then
+    echo 'The Client is not idle. Leaving isolation can strand a Server login.' >&2
+    if read -r -p 'Return to this Client shell for manual cleanup? [y/N] ' answer && [[ $answer == y || $answer == Y ]]; then
+      exec /bin/bash --noprofile --rcfile "$TRE_SCRIPTS/lib/shell.rc" -i
+    fi
+  fi
+}
+trap confirm_exit EXIT

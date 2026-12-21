@@ -1,0 +1,11 @@
+#!/bin/bash
+# Bind PATH-based calls, including those made from a child script.
+set -euo pipefail
+# scripts/tre already supplies this exact pair.
+if [[ ${1:-} == --config && ${2:-} == "$CLIENT_CONFIG" ]]; then shift 2; fi
+for arg in "$@"; do
+  case $arg in
+    --config|--config=*) echo 'The bootstrap is fixed; select another Deployment.' >&2; exit 2 ;;
+  esac
+done
+exec "$AHRI_TRE_PREFIX/bin/ahri-tre" --config "$CLIENT_CONFIG" "$@"

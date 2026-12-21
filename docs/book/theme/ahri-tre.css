@@ -1,0 +1,126 @@
+/* Adapted from ahri-tre-rs/docs/book/theme/ahri-tre.css.
+MIT License
+
+Copyright (c) 2026 kobusherbst
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+.content main {
+    max-width: min(1120px, calc(100vw - 64px));
+}
+
+@media (min-width: 1600px) {
+    .content main {
+        max-width: 1240px;
+    }
+}
+
+@media (max-width: 768px) {
+    .content main {
+        max-width: calc(100vw - 32px);
+    }
+}
+
+.content main .table-wrapper {
+    overflow-x: auto;
+    margin: 1.25rem 0;
+}
+
+.content main table {
+    width: 100%;
+    min-width: 100%;
+    max-width: 100%;
+    table-layout: fixed;
+    font-size: 0.875em;
+    line-height: 1.35;
+}
+
+.content main th,
+.content main td {
+    padding: 0.45rem 0.65rem;
+    vertical-align: top;
+    overflow-wrap: break-word;
+}
+
+.content main th {
+    white-space: normal;
+}
+
+.content main td code,
+.content main th code {
+    font-size: 0.95em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+/* Leave room for answers in the handbook's two-column task tables. */
+.content main table:not(:has(th:nth-child(3))) th:first-child {
+    width: 34%;
+}
+
+.content main :is(p, li, td, th) code {
+    overflow-wrap: anywhere;
+}
+
+.content main blockquote {
+    border-left: 4px solid var(--links);
+}
+
+.workstation-map {
+    margin: 1.5em 0;
+    text-align: center;
+}
+
+.workstation-flow, .workstation-stores {
+    display: flex;
+    gap: 0.75em;
+}
+
+.workstation-box, .workstation-link {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.6em;
+    padding: 0.85em;
+}
+
+.workstation-box {
+    border: 2px solid var(--links);
+    border-radius: 0.6em;
+}
+
+.workstation-box strong { color: var(--links); }
+.workstation-stores span {
+    flex: 1;
+    background: var(--quote-bg);
+    border: 1px solid var(--quote-border);
+    padding: 0.4em;
+}
+
+.workstation-link, .workstation-map figcaption { font-size: 0.9em; }
+.workstation-arrow::before { content: '⟷'; font-size: 2em; line-height: 1; }
+.workstation-map figcaption { margin: 0.8em auto; }
+
+@media (max-width: 1080px) {
+    .workstation-flow { flex-direction: column; }
+    .workstation-link { padding: 0; }
+    .workstation-arrow::before { content: '↕'; }
+}

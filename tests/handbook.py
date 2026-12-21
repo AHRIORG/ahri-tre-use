@@ -1,0 +1,96 @@
+"""Check the public handbook offline. Never execute commands from Markdown."""
+
+from html.parser import HTMLParser
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+from urllib.parse import unquote, urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+BOOK = ROOT / 'docs/book'
+SRC = BOOK / 'src'
+# Tripwires for known private material, not a substitute for publication review.
+PRIVATE = re.compile(
+    r'/Users/|/home/|/mnt/[a-z]/|'
+    r'-----BEGIN .*PRIVATE KEY|\b(?:\d{1,3}\.){3}\d{1,3}\b|'
+    r'\b(?!aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa|cccccccc-cccc-4ccc-8ccc-cccccccccccc)'
+    r'[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\b', re.I)
+
+
+def check_public(path):
+    text = path.read_text(encoding='utf-8')
+    if PRIVATE.search(text):
+        raise SystemExit(f'Review possible private content in {path.name}')
+    return text
+
+
+def check_sources(home):
+    inputs = {BOOK / 'book.toml', BOOK / 'theme/ahri-tre.css', *SRC.glob('*.md')}
+    for directory in (BOOK, SRC, BOOK / 'theme'):
+        if directory.is_symlink():
+            raise SystemExit(f'Linked handbook directory: {directory}')
+    for path in [*SRC.iterdir(), *(BOOK / 'theme').iterdir(), BOOK / 'book.toml']:
+        if path.is_symlink() or path not in inputs or not path.is_file():
+            raise SystemExit(f'Unexpected handbook input: {path}')
+
+    chapters = set(re.findall(r'\]\(([^)]+\.md)\)', (SRC / 'SUMMARY.md').read_text()))
+    if chapters != {p.name for p in SRC.glob('*.md')} - {'SUMMARY.md'}:
+        raise SystemExit('Check chapter names in SUMMARY.md')
+    entry = home / '.config/ahri-tre-use/deployments/example'
+    entry.mkdir(parents=True)
+    for path in sorted(inputs):
+        text = check_public(path)
+        if '{{#' in text:
+            raise SystemExit(f'External includes are not allowed in {path.name}')
+        for block in re.findall(r'```bash\n(.*?)```', text, re.S):
+            subprocess.run(['bash', '-n'], input=block, text=True, check=True)
+        for block in re.findall(r'```json\n(.*?)```', text, re.S):
+            (entry / 'deployment.json').write_text(block)
+            # The real inventory parser can validate each example without a Client.
+            subprocess.run([ROOT / 'scripts/tre-use', 'list'], check=True,
+                           env={**os.environ, 'HOME': str(home)}, stdout=subprocess.DEVNULL)
+    return chapters
+
+
+class Page(HTMLParser):
+    def __init__(self, path):
+        super().__init__()
+        self.ids = set()
+        self.links = []
+        self.feed(check_public(path))
+
+    def handle_starttag(self, tag, attrs):
+        for key, value in attrs:
+            if key == 'id':
+                self.ids.add(value)
+            elif key in ('src', 'href') and tag != 'base':
+                self.links.append(value)
+
+
+def check_output(site, chapters):
+    pages = {path: Page(path) for path in site.glob('*.html')}
+    for name in chapters:
+        if (site / name).with_suffix('.html') not in pages:
+            raise SystemExit(f'Missing chapter: {name}')
+    check_public(next(site.glob('searchindex-*.js')))
+    for path, page in pages.items():
+        for link in page.links:
+            url = urlsplit(link)
+            if url.scheme == 'https':
+                continue
+            target = (site / unquote(url.path)).resolve() if url.path else path
+            if (url.scheme or url.netloc or not target.is_relative_to(site) or not target.is_file()
+                    or (url.fragment and unquote(url.fragment) not in pages[target].ids)):
+                raise SystemExit(f'Broken local link in {path.name}: {link}')
+
+
+if __name__ == '__main__':
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp).resolve()
+        chapters = check_sources(work / 'home')
+        site = work / 'ahri-tre-use'
+        subprocess.run(['mdbook', 'build', BOOK, '--dest-dir', site], check=True)
+        check_output(site, chapters)
+        print(f'Checked {len(chapters)} chapters, examples, rendered links and public content.')

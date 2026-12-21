@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic single-host Deployment",
+  "deployment_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  "client": {
+    "version": "0.18.0-rc.3",
+    "root": "/absolute/path/to/client",
+    "bootstrap_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "server": {
+    "version": "v0.18.0-rc.3",
+    "layout": "durable-single-host",
+    "ssh_destination": "operator@tre-example",
+    "prefix": "/srv/ahri-tre"
+  },
+  "datastores": [
+    {
+      "key": "example-dev",
+      "id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+      "execution_profiles": ["example-read", "example-restricted"]
+    }
+  ]
+}

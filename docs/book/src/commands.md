@@ -1,0 +1,22 @@
+# Command quick reference
+
+Run `./scripts/tre-use` followed by one of the forms below. Replace `NAME` with your local Deployment name, `KEY` with the [Datastore key](inventory.md#what-is-a-datastore-key) and `PROFILE` with the approved Execution profile. Brackets mark optional arguments; don't type the brackets.
+
+| Arguments | Purpose |
+| --- | --- |
+| `list` | [List expectations](check.md) offline. No Client required. |
+| `check NAME` | [Check local prerequisites](check.md) for the configured capabilities. |
+| `qualify NAME KEY [--execution-profile PROFILE]` | [Test access](qualify.md) with a fresh login, then clean up. |
+| `shell NAME` | [Work interactively](shell.md). You manage login and cleanup. |
+| `run NAME -- COMMAND [ARG ...]` | [Run one trusted command](automation.md) with an idle Client. |
+| `workflow NAME list-studies --datastore KEY [--execution-profile PROFILE]` | [Return visible Studies](automation.md) after login and cleanup. |
+| `status NAME [--check-ssh \| --batch]` | [Operator only](status.md): check SSH, or read the installed console. Without options the console can prompt for remote sudo. |
+
+`--execution-profile` is required if several profiles are configured for that key. Add `--format json` **last** to `list`, `check`, `qualify`, `workflow` or `status`. JSON status never prompts. JSON qualification and discovery still need a human at the terminal. With `run`, output options belong to the command after `--`.
+
+## Using results safely
+
+- Require a zero exit status and, for structured `tre-use` results, a single JSON object with `ok: true`. Read `data` only after those checks. A usage error can occur before any JSON is produced.
+- Keep error output separate from results. Treat login prompts, returned names and IDs as private. Failure is not an empty catalogue.
+- Inside a shell, [verify the live Session](shell.md) before using `ahri-tre --non-interactive --session my-check …`. Include an explicit Study when required. A reusable Session name is not a permanent identity.
+- [Close only what you opened](cleanup.md). Never retry a write without checking its original operation with the owner.

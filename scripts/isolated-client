@@ -1,0 +1,41 @@
+#!/bin/bash
+# Run one Client workflow in an ephemeral Linux mount and PID namespace.
+set -euo pipefail
+: "${CLIENT_ROOT:?Set CLIENT_ROOT to the physical Client installation directory}"
+: "${CLIENT_CONFIG:?Set CLIENT_CONFIG to the selected public client.toml}"
+[[ $# -gt 0 && $CLIENT_ROOT = /* && $CLIENT_CONFIG = /* && -f $CLIENT_CONFIG &&
+   -x $CLIENT_ROOT/bin/ahri-tre && -x $CLIENT_ROOT/bin/ahri-tred ]] || {
+  echo 'Expected an absolute Client root, readable bootstrap and a workflow command.' >&2
+  exit 2
+}
+[[ $(uname -s) == Linux && $(id -u) != 0 ]] && command -v bwrap >/dev/null || {
+  echo 'Requires an ordinary Linux user with bubblewrap and user namespaces.' >&2
+  exit 2
+}
+repo=$(cd "$(dirname "$0")/.." && pwd -P)
+hosts=${TRE_HOSTS_FILE:-/etc/hosts}
+namespaces=(--unshare-user --unshare-pid --unshare-ipc)
+if [[ $1 == --offline ]]; then
+  namespaces+=(--unshare-net)
+  hosts=/etc/hosts
+  shift
+  [[ $# -gt 0 ]] || exit 2
+fi
+[[ $hosts = /* && -f $hosts ]] || exit 2
+resolver=()
+if [[ $(readlink /etc/resolv.conf || :) == /mnt/wsl/resolv.conf ]]; then
+  resolver=(--ro-bind /mnt/wsl/resolv.conf /mnt/wsl/resolv.conf)
+fi
+umask 077
+# Bind only the Client, its public bootstrap and the scripts. Nothing from the
+# workstation home or /run is inherited. Only --offline isolates networking.
+exec bwrap --die-with-parent "${namespaces[@]}" \
+  --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib \
+  --symlink usr/lib64 /lib64 --ro-bind /etc /etc --ro-bind "$hosts" /etc/hosts \
+  "${resolver[@]}" --dev /dev --proc /proc --tmpfs /tmp --tmpfs /run --tmpfs /home \
+  --dir /run/ahri-tre --perms 0700 --dir /run/ahri-tre/client \
+  --perms 0700 --dir /home/client --ro-bind "$CLIENT_ROOT" /opt/client \
+  --ro-bind "$CLIENT_CONFIG" /opt/client.toml --ro-bind "$repo/scripts" /work/scripts \
+  --chdir /work --clearenv --setenv HOME /home/client --setenv LANG C.UTF-8 \
+  --setenv PATH /opt/client/bin:/usr/bin:/bin --setenv AHRI_TRE_PREFIX /opt/client \
+  --setenv CLIENT_CONFIG /opt/client.toml --setenv TRE_ISOLATED 1 -- "$@"

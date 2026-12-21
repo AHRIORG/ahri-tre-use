@@ -1,0 +1,9 @@
+#!/bin/bash
+set -euo pipefail
+
+# Select the Client package via PATH and the Deployment via its public bootstrap.
+if [[ ${CLIENT_CONFIG:-} != /* || ! -f $CLIENT_CONFIG || ! -r $CLIENT_CONFIG ]]; then
+  echo 'Export CLIENT_CONFIG as the absolute path to the selected client.toml. See docs/workstation.md.' >&2
+  exit 2
+fi
+exec ahri-tre --config "$CLIENT_CONFIG" "$@"

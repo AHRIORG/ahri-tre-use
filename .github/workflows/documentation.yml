@@ -1,0 +1,29 @@
+name: Workstation handbook
+
+on:
+  pull_request:
+    paths:
+      - 'docs/book/**'
+      - 'scripts/**'
+      - 'tests/handbook.py'
+      - '.github/workflows/documentation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify and unpack mdBook 0.5.4
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o mdbook.tar.gz https://github.com/rust-lang/mdBook/releases/download/v0.5.4/mdbook-v0.5.4-x86_64-unknown-linux-gnu.tar.gz
+          echo '3f28de05dafca9d0f2eab99c662116b0e37b89b1d96a08f8f430b9eeae958cd7  mdbook.tar.gz' | sha256sum --check -
+          tar xzf mdbook.tar.gz mdbook
+      - name: Check examples and build a temporary site (no publication)
+        run: PATH="$RUNNER_TEMP:$PATH" python3 tests/handbook.py

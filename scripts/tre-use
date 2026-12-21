@@ -1,0 +1,138 @@
+#!/bin/bash
+set -euo pipefail
+usage() {
+  echo 'Usage: tre-use list [--format text|json]
+       tre-use check DEPLOYMENT [--format text|json]
+       tre-use status DEPLOYMENT [--check-ssh | --batch] [--format text|json]
+       tre-use qualify DEPLOYMENT DATASTORE [--execution-profile PROFILE] [--format text|json]
+       tre-use workflow DEPLOYMENT list-studies --datastore DATASTORE [--execution-profile PROFILE] [--format text|json]
+       tre-use shell DEPLOYMENT
+       tre-use run DEPLOYMENT -- COMMAND [ARG ...]' >&2
+  exit 2
+}
+operation=${1:-}
+selected=''
+case ${1:-} in
+  list) shift ;;
+  check|status|qualify|workflow|shell|run)
+    [[ ${2:-} =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]] || usage
+    selected=$2
+    shift 2 ;;
+  *) usage ;;
+esac
+if [[ $operation == workflow ]]; then
+  [[ ${1:-} == list-studies && ${2:-} == --datastore ]] || usage
+  shift 2
+fi
+if [[ $operation == qualify || $operation == workflow ]]; then
+  [[ -n ${1:-} && $1 != -* ]] || usage
+  store=$1
+  shift
+  profile=''
+  if [[ ${1:-} == --execution-profile ]]; then
+    [[ -n ${2:-} && $2 != -* ]] || usage
+    profile=$2
+    shift 2
+  fi
+fi
+mode=interactive
+if [[ $operation == status ]]; then
+  case ${1:-} in
+    --check-ssh) mode=check; shift ;;
+    --batch) mode=batch; shift ;;
+  esac
+fi
+format=text
+if [[ $operation == run ]]; then
+  [[ ${1:-} == -- && -n ${2:-} && $2 != -* ]] || usage
+  shift
+elif [[ $# != 0 ]]; then
+  [[ $operation != shell && $# == 2 && $1 == --format && ( $2 == text || $2 == json ) ]] || usage
+  format=$2
+fi
+root="${HOME:?}/.config/ahri-tre-use/deployments"
+scripts=$(cd "$(dirname "$0")" && pwd)
+entries() {
+  local dir name record
+  if [[ -L $root || ( -e $root && ( ! -d $root || ! -r $root || ! -x $root ) ) ]]; then
+    printf '%s\n' '{"error":"invalid inventory directory"}'
+    return
+  fi
+  for dir in "$root"/*; do
+    [[ -d $dir || -L $dir ]] || continue
+    name=${dir##*/}
+    if [[ ! $name =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]]; then
+      printf '%s\n' '{"error":"invalid Deployment name"}'
+      continue
+    fi
+    if [[ ! -L $dir && -f $dir/deployment.json && ! -L $dir/deployment.json ]] &&
+       record=$(jq -ecs --arg selected "$selected" --arg name "$name" -f "$scripts/inventory.jq" "$dir/deployment.json" 2>/dev/null); then
+      printf '%s\n' "$record"
+    else
+      jq -cn --arg name "$name" '{error: ($name + ": invalid deployment.json")}'
+    fi
+  done
+}
+result=$(entries | jq -s --arg selected "$selected" '
+  if any(.error) then {ok:false, error: (map(.error // empty) | join("; "))}
+  elif any(group_by(.deployment_id)[]; length > 1) then {ok:false, error:"duplicate Deployment ID"}
+  elif $selected != "" then
+    (map(select(.name == $selected))[0]) // {ok:false,error:"unknown Deployment"}
+  else {ok:true,data:{deployments:sort_by(.name) | map(del(.deployment_id))}} end')
+if [[ -n $selected ]] && ! jq -e 'has("error")' >/dev/null <<<"$result"; then
+  if [[ $operation == status ]]; then
+    source "$scripts/lib/status.sh"
+    server_status
+  else
+    source "$scripts/lib/check.sh"
+    source "$scripts/lib/client.sh"
+    if [[ $operation == shell || $operation == run ]]; then
+      jq -e '.client' >/dev/null <<<"$result" || { echo 'Client not configured' >&2; exit 1; }
+      checked=$(check_local client-only)
+      if ! jq -e .ok >/dev/null <<<"$checked"; then jq -r .error <<<"$checked" >&2; exit 1; fi
+      if [[ $operation == run ]]; then
+        client_workflow lib/run.sh "$selected" "$@"
+        exit 0
+      fi
+      [[ -t 0 && -t 1 && -t 2 ]] || { echo 'Use a private interactive terminal.' >&2; exit 1; }
+      client_workflow lib/shell.sh "$selected"
+      exit 0
+    elif [[ $operation == qualify || $operation == workflow ]]; then
+      source "$scripts/lib/qualify.sh"
+      result=$(authenticated_workflow)
+    else
+      result=$(check_local)
+    fi
+  fi
+fi
+if [[ $format == json ]]; then
+  printf '%s\n' "$result"
+fi
+if ! jq -e .ok <<<"$result" >/dev/null; then
+  if [[ $format == text ]]; then jq -r .error <<<"$result" >&2; fi
+  exit 1
+fi
+if [[ $format == text ]]; then
+  if [[ $operation == workflow ]]; then
+    jq -r '.data | "\(.name) / \(.datastore) (\(.execution_profile)): Studies returned: \(.studies | length); cleanup passed.",
+      (if .studies == [] then "No visible Studies."
+       else "STUDY ID                              NAME", (.studies[] | "\(.id)  \(.name)") end)' <<<"$result"
+    exit 0
+  fi
+  if [[ $operation == qualify ]]; then
+    jq -r '.data | "\(.name) / \(.datastore) (\(.execution_profile)): Session verified, ping and Study list passed; Session closed, logout and daemon shutdown complete."' <<<"$result"
+    exit 0
+  fi
+  if [[ -n $selected ]]; then
+    jq -r '.data | "\(.name) (\(.platform)): local checks passed",
+      (if .client then "Client: \(.client.version), bootstrap checksum and identity verified, strict diagnostics passed" else empty end),
+      (if .server then "Server: local SSH available (no connection)" else empty end)' <<<"$result"
+    exit 0
+  fi
+  row='%-22s %-18s %-18s %s\n'
+  printf "$row" DEPLOYMENT CLIENT SERVER DATASTORES
+  jq -r '.data.deployments[] | [.name, (.client_version // "-"), (.server_version // "-"), .datastore_count] | @tsv' <<<"$result" |
+    while IFS=$'\t' read -r name client server count; do
+      printf "$row" "$name" "$client" "$server" "$count"
+    done
+fi
