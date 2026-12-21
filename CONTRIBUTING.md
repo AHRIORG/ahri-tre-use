@@ -33,3 +33,6 @@ mdbook serve docs/book --hostname 127.0.0.1 --port 3000
 ```
 
 Open <http://127.0.0.1:3000/> and press Ctrl+C when finished. Do not commit generated HTML.
+
+For changes to the [maintainer release checks](docs/release-review.md), run
+`python3 tests/client-release.py`. These tests use synthetic archives only.
