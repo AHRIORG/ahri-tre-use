@@ -17,7 +17,23 @@ cd ahri-tre-use
 
 The [repository](https://github.com/AHRIORG/ahri-tre-use) does not include the native Client or grant access to a Datastore.
 
-Check the scripts before connecting:
+### Check workstation readiness
+
+Run this before configuring a Deployment, even if you haven't installed the Client yet:
+
+```bash
+./scripts/tre-use doctor
+```
+
+Read the result one line at a time:
+
+- **pass** — the reported local check succeeded. On WSL this includes creating a temporary environment without network access.
+- **info** — no action is needed to finish this check. No Client is normal on a new computer. If several are found, don't assume the latest is right for your Deployment.
+- **fail** — follow the suggested fix, then repeat the command. For missing tools see [WSL2](wsl.md#check-the-tools) or [macOS](mac.md).
+
+Doctor checks your computer, not your permissions. It does not install software, choose a Deployment, contact it, start a daemon or change a login. It does not need an inventory. Once you have one, use [check](check.md) for the specific Deployment.
+
+To see which Deployments are configured:
 
 ```bash
 ./scripts/tre-use list
@@ -27,17 +43,23 @@ Expect a table. A header without rows is normal on a new computer. Run `./script
 
 ## 3. Find an existing Client
 
-If your Deployment is already listed, try [Check this computer](check.md) before downloading anything. Otherwise, in Bash, look for the standard installation or a Client on your command search path:
+If your Deployment is already listed, try [Check this computer](check.md) before downloading anything. To see each Client version and its installation directory, run:
 
 ```bash
-if test -x "$HOME/.local/ahri-tre/current/bin/ahri-tre"; then
-  (cd "$HOME/.local/ahri-tre/current" && pwd -P)
-else
-  type -a ahri-tre
-fi
+./scripts/tre-use doctor --show-paths
 ```
 
-The first result is the full Client directory. If `type` lists a path ending in `/bin/ahri-tre`, the directory above `bin` is a candidate. Confirm it against your installation receipt. If several versions appear, use the one compatible with the Deployment. Do not infer the version from a shortcut or reinstall just because the search path is empty.
+Each installation appears once, even if several shortcuts point to it. Paths can reveal your username, so leave out `--show-paths` when sharing a report. If several versions appear, confirm which one your Deployment needs before selecting it.
+
+Doctor looks in your inventory, the standard `current` directory, native installation records for your home folder and your command search path. A version comes from the package manifest. That alone does not prove the package is genuine, registered or compatible with your Deployment.
+
+To check just one **trusted** installation, supply its absolute directory, not the `bin` subfolder. For example, if you verified the standard installation:
+
+```bash
+./scripts/tre-use doctor --client-root "$HOME/.local/ahri-tre/current"
+```
+
+On macOS this explicit choice lets doctor run the package's registration check and ask whether its daemon is stopped. Automatic discovery never runs a discovered Client. If another workflow is busy, let its owner finish; never delete a lock or credential. On WSL, workstation commands run in isolation and do not require a registered host daemon.
 
 ## 4. First Client installation only
 

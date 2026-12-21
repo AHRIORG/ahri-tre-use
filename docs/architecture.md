@@ -1,6 +1,6 @@
 # Workstation coordination
 
-The workstation provides `./scripts/tre-use list`, `check NAME`, `status NAME`,
+The workstation provides `./scripts/tre-use doctor`, `list`, `check NAME`, `status NAME`,
 `qualify NAME DATASTORE`, `shell NAME`, `run NAME -- COMMAND [ARG ...]` and
 `workflow NAME list-studies --datastore DATASTORE`.
 For authentication and live Datastore access use the [workstation procedures](book/src/index.md).
@@ -97,6 +97,26 @@ The command reads no bootstrap, runs no native CLI and does not verify paths,
 network, trust, login or permissions. Run `./tests/tre-use.sh` for the offline
 contract with a temporary home. Other inspection and qualification commands
 should follow the same text/JSON convention when added.
+
+## Workstation readiness
+
+`tre-use doctor [--client-root DIR] [--show-paths] [--format text|json]` runs before selection.
+[Setup instructions](book/src/handoff.md#check-workstation-readiness) explain the
+readiness checks. Missing or multiple packages are informational; invalid package
+files, wrong targets, conflicting expected versions and broken prerequisites fail.
+Discovery deduplicates physical directories. It checks package metadata without
+executing discovered Clients. Explicit selection bypasses inventory discovery and
+allows the native read-only registration and daemon checks on macOS. It does
+not persist a selection or replace `check NAME`.
+
+Exit 0 means no reported failure, not that a Deployment is ready. Exit 1 means
+a failed check; exit 2 indicates usage errors. JSON success has `ok: true` and
+`data.checks` with `check`, `status` (`pass`, `info` or `fail`) and `message`.
+Failure has `ok: false`, `error` and, when available, top-level `checks`.
+Even without `jq`, doctor can report the missing dependency. Paths are hidden by
+default. Only `--show-paths` reports each validated Client's physical directory
+(`root` on its JSON check). Never include inventory names, identifiers or raw
+tool diagnostics in the result.
 
 ## Local workstation check
 

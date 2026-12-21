@@ -32,6 +32,7 @@ When you sign in, the Deployment authenticates you. To start work, you choose an
 | If you want to… | Read… |
 | --- | --- |
 | Set up a computer | [Get the right tools](handoff.md) |
+| Check a new computer | [Run doctor](handoff.md#check-workstation-readiness) |
 | Connect for the first time | [Configure a Deployment](inventory.md) and [check this computer](check.md) |
 | Test your access | [Verify Datastore access](qualify.md) |
 | Work in a terminal | [Open a shell and a Session](shell.md) and [leave safely](cleanup.md) |

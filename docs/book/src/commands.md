@@ -4,6 +4,7 @@ Run `./scripts/tre-use` followed by one of the forms below. Replace `NAME` with 
 
 | Arguments | Purpose |
 | --- | --- |
+| `doctor [--client-root DIR] [--show-paths]` | [Check this workstation](handoff.md#check-workstation-readiness) before setup. Use `--show-paths` to see Client directories. Select only a trusted absolute directory. |
 | `list` | [List expectations](check.md) offline. No Client required. |
 | `check NAME` | [Check local prerequisites](check.md) for the configured capabilities. |
 | `qualify NAME KEY [--execution-profile PROFILE]` | [Test access](qualify.md) with a fresh login, then clean up. |
@@ -12,7 +13,7 @@ Run `./scripts/tre-use` followed by one of the forms below. Replace `NAME` with 
 | `workflow NAME list-studies --datastore KEY [--execution-profile PROFILE]` | [Return visible Studies](automation.md) after login and cleanup. |
 | `status NAME [--check-ssh \| --batch]` | [Operator only](status.md): check SSH, or read the installed console. Without options the console can prompt for remote sudo. |
 
-`--execution-profile` is required if several profiles are configured for that key. Add `--format json` **last** to `list`, `check`, `qualify`, `workflow` or `status`. JSON status never prompts. JSON qualification and discovery still need a human at the terminal. With `run`, output options belong to the command after `--`.
+`--execution-profile` is required if several profiles are configured for that key. Add `--format json` **last** to `doctor`, `list`, `check`, `qualify`, `workflow` or `status`. JSON status never prompts. JSON qualification and discovery still need a human at the terminal. With `run`, output options belong to the command after `--`.
 
 ## Using results safely
 

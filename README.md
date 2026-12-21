@@ -8,17 +8,20 @@ Use the TRE Browser for routine exploration of Studies and Datasets.
 ## Start here
 
 Read the [Workstation Handbook](docs/book/src/index.md) or browse its
-[contents](docs/book/src/SUMMARY.md). To try the offline inventory command,
+[contents](docs/book/src/SUMMARY.md). To check this computer offline,
 install Git, Bash and `jq`, then run:
 
 ```bash
 git clone https://github.com/AHRIORG/ahri-tre-use.git
 cd ahri-tre-use
+./scripts/tre-use doctor
 ./scripts/tre-use list
 ```
 
-An empty table is normal on a new workstation. No GitHub account, Client login
-or connection to a Deployment is needed for this check.
+[Doctor](docs/book/src/handoff.md#check-workstation-readiness) checks local prerequisites
+and looks for Client packages without choosing one. A missing Client and an empty
+inventory are normal on a new workstation. Neither command needs GitHub credentials,
+a Client login or a connection to a Deployment.
 
 For live work, [obtain a compatible native Client](docs/book/src/handoff.md)
 and [configure a Deployment](docs/book/src/inventory.md) using trusted settings.
