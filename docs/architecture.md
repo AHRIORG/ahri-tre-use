@@ -37,6 +37,10 @@ There is no global default. A reused hostname or stale administration alias
 is not proof of identity. Compare live identities with independent expectations;
 never rewrite the inventory to agree with a live response.
 
+The [Deployment connection package proposal](contracts/connection-v1/README.md)
+describes a future Browser handoff. It does not replace the current manual
+procedure or change the inventory parser.
+
 ## Private inventory v1
 
 Use the same directory structure on WSL and macOS, but configure each workstation

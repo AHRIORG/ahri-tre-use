@@ -78,3 +78,6 @@ Thumbs.db
 
 # Generated mdBook preview
 /docs/book/book/
+
+# Private Deployment connection package downloads
+*.tre

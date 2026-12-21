@@ -1,0 +1,8 @@
+{
+  "issuer": "https://tre.example.org",
+  "deployment_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  "revision": 7,
+  "signer": "bltC67q4j5ek4YGIxLNajwp3yhnVlwXyOGy9nSH/rhY=",
+  "bootstrap_sha256": "252fe7887d82f0314fbd41afd3f26fcd51b052b732cf6d412e36dcaf45b850f6",
+  "client_version": "0.18.2"
+}

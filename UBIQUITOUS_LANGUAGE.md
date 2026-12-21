@@ -11,6 +11,7 @@ Use these distinctions when writing workstation guidance. See also the [reposito
 | **Deployment** | An AHRI-TRE environment with its own identity and trust settings. | Server, local installation |
 | **Trusted runtime** | The service in a Deployment responsible for authentication and authorized Sessions. | Client daemon |
 | **Deployment inventory** | A private record on a Workstation of the Deployments configured for use. | Installed software, access list |
+| **Deployment connection package** | A private handoff of connection settings and expected Datastore identities for one Deployment. | Login, access grant, Client software package |
 | **Deployment name** | A local label for a Deployment in one inventory. | Hostname, Administration target |
 | **Client bootstrap configuration** | A Deployment's shareable connection and trust settings for Clients. | Server configuration, user profile |
 

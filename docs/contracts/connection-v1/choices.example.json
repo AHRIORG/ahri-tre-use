@@ -1,0 +1,12 @@
+{
+  "datastores": [
+    {
+      "datastore_id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+      "display_name": "Research Data"
+    },
+    {
+      "datastore_id": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "display_name": "Surveillance"
+    }
+  ]
+}
