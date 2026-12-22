@@ -4,7 +4,7 @@ Choose `run` for one trusted command, `workflow` for an end-to-end task with hum
 
 ## Check the selected Client version
 
-After [local checks](check.md), run this in your workspace:
+After [local checks](check.md), run this in the `ahri-tre-use` folder:
 
 ```bash
 ./scripts/tre-use run example -- ahri-tre --non-interactive version --format json
@@ -42,6 +42,6 @@ This alternative runs in Bash. `--format json` changes the result, **not** the s
 )
 ```
 
-Expect a number, possibly `0`. Use the result only if the whole pipeline exits successfully. The filter receives the full private catalogue response even though it prints only a count. Do not log or export the response without authorization.
+Expect a number, possibly `0`. Use the result only if the whole pipeline exits successfully. The filter receives the full private catalogue response even though it prints only a count. Do not log or export the response without authorization. See [what you may share with an agent](disclosure.md).
 
 If the command fails, do not treat failure as zero results. [Confirm cleanup](help.md#interrupted-cleanup) before retrying. For unattended local checks use `list` or `check`, not an automated browser login.

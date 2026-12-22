@@ -1,6 +1,6 @@
 # Check this computer
 
-Use these two commands before signing in, especially after switching computers or updating a Client. Run them in the workspace, not inside a Deployment shell.
+Use these two commands before signing in, especially after switching computers or updating a Client. Run them in the `ahri-tre-use` folder, not inside a Deployment shell.
 
 ## 1. Find the Deployment name
 

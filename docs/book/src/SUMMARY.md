@@ -17,6 +17,13 @@
 - [Close a Session and exit](cleanup.md)
 - [Run a command or workflow](automation.md)
 
+# Projects and AI assistance
+
+- [Set up a project workspace](workspace.md)
+- [Decide what to share with an agent](disclosure.md)
+- [Work with an AI agent](agent.md)
+- [Prepare a governed transformation](transformation.md)
+
 # For operators
 
 - [Check Deployment status](status.md)

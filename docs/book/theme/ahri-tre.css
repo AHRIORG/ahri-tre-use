@@ -124,3 +124,20 @@ SOFTWARE.
     .workstation-link { padding: 0; }
     .workstation-arrow::before { content: '↕'; }
 }
+
+/* In project diagrams a single arrow follows the order of the steps. */
+.workstation-flow > * { min-width: 0; overflow-wrap: anywhere; }
+.workstation-forward::before, .workstation-down::before {
+    display: block;
+    color: var(--links);
+    font-size: 1.8em;
+    line-height: 1;
+    content: '↓';
+}
+@media (min-width: 1081px) {
+    .workstation-forward::before { content: '→'; }
+    .workstation-flow:has(.workstation-forward) .workstation-link { flex: 0.65; }
+}
+@media print {
+    .workstation-map { break-inside: avoid; }
+}

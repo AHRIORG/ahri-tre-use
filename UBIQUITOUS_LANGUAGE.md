@@ -7,6 +7,7 @@ Use these distinctions when writing workstation guidance. See also the [reposito
 | Term | Definition | Aliases to avoid |
 | --- | --- | --- |
 | **Workstation** | The user's computer and local tools for working with AHRI-TRE. | Deployment, Server |
+| **Project workspace** | A folder for the user’s project, independent of the tools and the chosen Deployment. | Tools checkout, installation directory |
 | **Client** | The workstation software that connects to the Trusted runtime. | Workstation, account |
 | **Deployment** | An AHRI-TRE environment with its own identity and trust settings. | Server, local installation |
 | **Trusted runtime** | The service in a Deployment responsible for authentication and authorized Sessions. | Client daemon |

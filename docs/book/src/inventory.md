@@ -52,7 +52,7 @@ The first column is the key you use in `./scripts/tre-use qualify example resear
    (umask 077 && mkdir -p "$(dirname "$entry")" && mkdir "$entry")
    ```
 
-3. Save your `deployment.json` and, for Client access, the unchanged `client.toml` directly in this folder. Use regular files readable only by your account. No shortcuts, symbolic links, credential files or extra backup folders in the inventory. Don't save the files in the workspace.
+3. Save your `deployment.json` and, for Client access, the unchanged `client.toml` directly in this folder. Use regular files readable only by your account. No shortcuts, symbolic links, credential files or extra backup folders in the inventory. Keep these files out of both your [project workspace](workspace.md) and the tools checkout.
 4. Check the values below against the independently verified connection information **before running any Client executable**. If a file is wrong, obtain the current export and matching settings. Don't edit the bootstrap to change a hostname or compute a new expected checksum from a suspect file.
 
 ## Configuration reference

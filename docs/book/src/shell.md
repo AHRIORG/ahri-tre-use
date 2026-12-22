@@ -4,7 +4,7 @@ Use a shell when several commands need the same login. **You own cleanup.** If y
 
 ## 1. Select a Deployment
 
-Complete the [sign-in preparations](qualify.md#prepare-for-sign-in), then run this in your workspace:
+Complete the [sign-in preparations](qualify.md#prepare-for-sign-in), then run this in the `ahri-tre-use` folder:
 
 ```bash
 ./scripts/tre-use shell example

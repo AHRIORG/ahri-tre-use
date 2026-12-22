@@ -25,6 +25,7 @@ When you sign in, the Deployment authenticates you. To start work, you choose an
 - **Verify access.** Test a connection from sign-in to sign-out without printing Study names.
 - **Work interactively.** Open a Session and reuse it for several commands before signing out.
 - **Automate a task.** Run a single command or return structured results for another program. Workflows that sign you in still require you to complete that step.
+- **Prepare a project.** Work on your own or with an AI agent. Develop and test code using synthetic examples before asking the Trusted runtime to process real data.
 - **Check a Deployment you administer.** Inspect its status without opening a Datastore Session. This requires separate administrative access.
 
 ## Where to start
@@ -37,13 +38,18 @@ When you sign in, the Deployment authenticates you. To start work, you choose an
 | Test your access | [Verify Datastore access](qualify.md) |
 | Work in a terminal | [Open a shell and a Session](shell.md) and [leave safely](cleanup.md) |
 | Use results in another program | [Run a command or workflow](automation.md) |
+| Start a project or use Freehand | [Set up a workspace](workspace.md) and [try example prompts](agent.md) |
+| Decide what an agent may see | [Check the disclosure rules](disclosure.md) |
+| Work with High-risk Datasets | [Prepare a governed transformation](transformation.md) |
 | Check a Deployment you administer | [Check Deployment status](status.md) |
 
 ## Reading the examples
 
 The examples use a fictional Deployment named `example`, Datastore key `research`, Execution profile `research-standard` and Session name `my-check`. Substitute your own values. See the [glossary](glossary.md) for the differences.
 
-Run commands in a private Bash terminal, one step at a time. If a command fails or reports `ok: false`, stop. If you signed in manually, [clean up](cleanup.md) what you opened. Keep sign-in links, credentials and research results private.
+`./scripts/tre-use` assumes you are in the [tools checkout](handoff.md#2-get-the-workstation-scripts-from-github). You can also [run it from your own project folder](workspace.md#start-a-project-today).
+
+Run commands in a private Bash terminal, one step at a time. If a command fails or reports `ok: false`, stop. If you signed in manually, [clean up](cleanup.md) what you opened. Keep sign-in links and credentials private. Follow the [disclosure rules](disclosure.md) for research results.
 
 ---
 

@@ -34,6 +34,8 @@ configuration. Downloading these tools does not grant access to data.
 | Verify a login and Session | [Verify Datastore access](docs/book/src/qualify.md) |
 | Work interactively | [Open a shell](docs/book/src/shell.md) and [clean up](docs/book/src/cleanup.md) |
 | Automate commands | [Run a command or workflow](docs/book/src/automation.md) |
+| Start a research project | [Set up a workspace](docs/book/src/workspace.md) and [work with an AI agent](docs/book/src/agent.md) |
+| Prepare SQL for High-risk Datasets | [Disclosure rules](docs/book/src/disclosure.md) and [governed transformations](docs/book/src/transformation.md) |
 | Check an installation you administer | [Deployment status](docs/book/src/status.md) |
 
 See the [command reference](docs/book/src/commands.md), [glossary](GLOSSARY.md)

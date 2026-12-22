@@ -23,6 +23,25 @@ compatible with the macOS system shell and `jq` for this coordination. Keep
 native `ahri-tre` and `ahri-tre-admin` commands available instead of duplicating
 catalogue, governance, query or maintenance commands.
 
+## Project workspaces and agent assistance
+
+Start the agent harness in the [project workspace](book/src/workspace.md),
+not the tools checkout or an authenticated Client shell. Neither a folder nor
+agent instructions confer access. The Study custodian controls classification:
+a user may share authorized Low content with an external AI agent without a
+separate agent approval. Keep High content in the Trusted runtime; a field
+labelled metadata may still contain protected observations. See the
+[disclosure guide](book/src/disclosure.md) and [example requests](book/src/agent.md).
+
+For [governed work](book/src/transformation.md), distinguish the project Git
+revision from the workstation release and Client version. A local source path
+alone does not cross WSL isolation. A file-only mount lacks Git context, and
+`--source-file` does not bind the submitted SQL to the identified file. Do not
+mount the user's entire workspace. The planned submission workflow must derive
+its request from the reviewed revision, bind exact input versions and target,
+require user approval, and verify native lineage. On an uncertain outcome,
+reconcile before any retry. Current tools do not implement this workflow.
+
 ## Choosing a Deployment
 
 Keep one private directory per Deployment under

@@ -26,6 +26,20 @@
 | Session | A live connection for one signed-in user and Datastore. A name can be reused; an exact reference identifies one opening. |
 | Study | An entry in the Datastore catalogue. Visibility does not grant access to every associated Dataset. |
 
+## Projects and provenance
+
+| Term | Meaning |
+| --- | --- |
+| [Workspace](workspace.md) | A project folder for your code and instructions. Its location does not select a Deployment. |
+| Agent harness | The application that runs an AI agent and provides tools for working on your project. |
+| Skill | Reusable instructions for an agent, not a permission to access data. |
+| Study custodian | The person responsible for governance of a Study, including decisions about data classification. |
+| [Low and High risk](disclosure.md) | Classification controls disclosure. Authorized Low content may reach a workstation or agent. High content stays in the Trusted runtime. |
+| Dataset version | An identified version of a Dataset. Pinning it avoids silently switching to a more recent one. |
+| [Transformation](transformation.md) | A recorded operation such as ingestion, derivation or export, with links to the relevant versions. |
+| Source provenance | Information identifying the code responsible for an operation, such as its repository, commit and file path. |
+| Lineage | The relationship between the input and output versions of an operation. |
+
 ## Further reading
 
 - [AHRI-TRE stable product documentation](https://ahriorg.github.io/ahri-tre-rs/stable/book/): product concepts, native CLI manual and installation procedures. Match the documentation to your installed release.

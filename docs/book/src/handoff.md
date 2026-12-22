@@ -8,7 +8,7 @@ Follow the checklist for [Windows with WSL2](wsl.md) or [Apple Silicon Mac](mac.
 
 ## 2. Get the workstation scripts from GitHub
 
-The workstation scripts are public. No GitHub sign-in is required. If you already have the workspace, open it and skip the download. Otherwise, run:
+The workstation scripts are public. No GitHub sign-in is required. If you already cloned the tools, open the `ahri-tre-use` folder and skip the download. Otherwise, run:
 
 ```bash
 git clone https://github.com/AHRIORG/ahri-tre-use.git

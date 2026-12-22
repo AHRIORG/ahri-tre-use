@@ -4,6 +4,15 @@ This repository automates work from outside AHRI-TRE. Use these names to disting
 
 ## Language
 
+**Project workspace**:
+A folder for work on a project or task. It can be used with more than one **Deployment**.
+
+**Source provenance**:
+Information identifying the code responsible for an operation, including its source revision when known.
+
+**Lineage**:
+The relationship between the input and output versions associated with a Transformation.
+
 **Deployment**:
 An AHRI-TRE installation with its own identity and trust configuration. A **Deployment** can serve several **Datastores**.
 
