@@ -1,0 +1,115 @@
+# Public release catalogue v1
+
+**Proposed distribution contract, not a live release channel.** The
+[installer prototype](../../../install.py) has no production key. The
+[example](catalogue.example.json) is synthetic, expired and deliberately unsigned.
+Do not publish it or use it as an allowlist.
+
+## Two independent decisions
+
+The [connection package](../connection-v1/README.md) can request a specific
+Client version. Only this catalogue can authorize the corresponding bytes for
+installation. Neither supplies executable instructions or an arbitrary URL.
+Installing workstation scripts needs no Deployment, Client, login or GitHub
+account. Selecting a Client is a separate operation requiring explicit consent.
+
+## Bootstrap and trust
+
+1. Release owners review the exact `install.py` bytes and embed a dedicated
+   RSA-3072 public key (PEM SubjectPublicKeyInfo). Protect the signing key
+   outside the public workflow. Never reuse a Deployment, TLS or connection
+   package key. Never take a verification key from an asset or CLI argument.
+2. Publish an immutable installer URL and supply its SHA-256 through an
+   **independently authenticated** channel. Download with HTTPS `curl` to a
+   file. Check the exact digest **before** starting Python. Never pipe network
+   input to a shell. A checksum beside the download is not independent trust.
+3. Fetch `releases/catalogue-v1.json` and `releases/catalogue-v1.json.sig`
+   from `https://raw.githubusercontent.com/AHRIORG/ahri-tre-use/main/`.
+   The signature is binary RSA PKCS#1 v1.5 with SHA-256 over the exact JSON
+   bytes, including any final newline, verified with `openssl dgst -sha256
+   -verify`. No JSON reserialization. Maximum sizes: 1 MiB and 1 KiB. Reject
+   any failed request, signature or schema check. No unsigned or cached fallback.
+4. A key change requires a newly reviewed bootstrap, a new independent digest
+   and explicit user verification. In an incident, stop promotion, notify
+   users and revoke the old bootstrap via that trusted channel. A compromised
+   key cannot be safely replaced solely by publishing a new catalogue.
+
+## Exact JSON shape
+
+UTF-8, one JSON object, no unknown or duplicate keys. See the
+[complete synthetic example](catalogue.example.json).
+
+| Field | Required meaning |
+| --- | --- |
+| `schema` | `ahri-tre.releases.v1` |
+| `sequence` | Positive integer, increasing for every new signed document, including renewals |
+| `issued`, `expires` | Integer Unix seconds, `issued <= now < expires`, lifetime at most seven days |
+| `workstation` | Reviewed public Git `revision` and one `asset` for both systems |
+| `clients` | Object keyed by exact numeric `MAJOR.MINOR.PATCH`, no `v` prefix. Empty is valid for scripts-only distribution. |
+| Each Client | Reviewed producer `revision` and `targets` mapping **both** `x86_64-unknown-linux-gnu` and `aarch64-apple-darwin` to assets |
+| Each `revision` | 40 lowercase hex characters, identifying the full source commit |
+| Each asset | `size` in bytes (positive integer, at most 1 GiB), `sha256` (64 lowercase hex characters) |
+
+For every `--apply`, under an exclusive per-user lock, retain the highest
+verified sequence and SHA-256 of its document, even if selection or download
+then fails. Refuse a lower sequence or different bytes at the same sequence.
+Preview checks saved state without advancing it. Removing a version from the
+next catalogue withdraws it for new installation. **This is not immediate
+revocation:** a first-use or previously offline machine may see an older signed
+catalogue until it expires. A withdrawal does not uninstall software or change
+live access. Preserve sequence history across renewals and key rotations.
+
+## Immutable assets
+
+Construct paths only under `https://github.com/AHRIORG/ahri-tre-use/releases/download/`:
+
+| Role | Relative path |
+| --- | --- |
+| Scripts | `workstation-REVISION/ahri-tre-use-REVISION.tar` |
+| Client | `client-vVERSION/ahri-tre-VERSION-TARGET.tar` |
+
+Never choose `latest`, a nearby version, an administration bundle or a
+cross-platform fallback. Verify size and SHA-256 before unpacking anything.
+Use plain tar with one directory matching the filename without `.tar`; no
+links, devices, sparse members, duplicate files or path traversal. Do not
+reuse a published tag, version or filename for different bytes.
+
+Before signing, follow [release review](../../release-review.md) for both the
+workstation and each Client pair. Retain provenance, redistribution approval
+and the complete file review privately. Public release entries must include
+no credentials, Deployment details or private build paths. Publish the approved
+assets before advancing the catalogue; update catalogue and signature together.
+If the network serves mismatched revisions, fail closed and retry later.
+
+## Prototype and restart rules
+
+Run `python3 -I install.py --check` from a trusted checkout for a local tool
+check. This checks command availability, not Client registration or isolation.
+The prototype requires Python 3.9+, curl, OpenSSL and the normal workstation
+prerequisites. It does not install system dependencies or run `sudo`.
+
+Once a release key and catalogue are approved, `python3 -I install.py` will
+preview the scripts; `--client VERSION` selects only the exact native Client.
+`--apply` explicitly authorizes that operation using the current catalogue.
+Preview is not a reservation: the catalogue is fetched again. These paths are
+currently tested only with synthetic inputs.
+
+- **Scripts:** stage under `~/.local/share/ahri-tre-use/installer`, use a
+  digest-named tree and atomically replace only the managed `~/.local/bin/tre-use`
+  launcher. The launcher invokes the real script by path so relative helpers
+  still work. Old releases stay on disk. Retry an interrupted download; never
+  overwrite an unrelated launcher. Run `tre-use doctor` after activation.
+- **Client:** the proposed producer-owned `install.sh --role client ABSOLUTE_PREFIX`
+  owns registration, any foreground elevation, receipts, idempotent reuse and
+  recovery. Require successful exit and verify `current` against the manifest,
+  version, target, source and executable set. On interruption check the native
+  receipt before retrying. The workstation does not repair or roll back native
+  state, replace another installation or edit Deployment settings. Agree the
+  prefix and lifecycle interface with the producer before promotion.
+
+Run `python3 tests/installer.py` on a Linux development host. It generates an
+expendable RSA key in a temporary directory, signs fixture catalogues and
+substitutes a local curl stand-in and synthetic native installer. No key is
+retained. Native lifecycle tests on clean WSL2 and Apple Silicon hosts, review
+of bootstrap prerequisites, signing custody and anonymous download verification
+remain release gates. Do not publish a copy of a test installer.

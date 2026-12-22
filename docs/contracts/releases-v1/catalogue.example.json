@@ -1,0 +1,19 @@
+{
+  "schema": "ahri-tre.releases.v1",
+  "sequence": 1,
+  "issued": 1700000000,
+  "expires": 1700086400,
+  "workstation": {
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "asset": {"size": 10240, "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+  },
+  "clients": {
+    "1.2.3": {
+      "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "targets": {
+        "x86_64-unknown-linux-gnu": {"size": 10240, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+        "aarch64-apple-darwin": {"size": 10240, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}
+      }
+    }
+  }
+}

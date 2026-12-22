@@ -36,3 +36,6 @@ Open <http://127.0.0.1:3000/> and press Ctrl+C when finished. Do not commit gene
 
 For changes to the [maintainer release checks](docs/release-review.md), run
 `python3 tests/client-release.py`. These tests use synthetic archives only.
+For [installer and release catalogue](docs/contracts/releases-v1/README.md)
+changes, also run `python3 tests/installer.py` on Linux with Python 3.9+ and
+OpenSSL. It signs temporary synthetic fixtures and makes no network requests.

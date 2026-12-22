@@ -93,3 +93,21 @@ procedures with the approved distribution channel.
 4. After separate approval and publication, verify anonymous downloads on both
    platforms against trusted digests. Check refusal for a changed byte, missing
    build or withdrawn version. Never replace bytes under an approved version.
+
+See the [release catalogue contract](contracts/releases-v1/README.md) for the
+proposed signed metadata, immutable asset names and withdrawal rules.
+
+## First release decisions
+
+- Keep the Python installer for now. Investigate a small, independently
+  verifiable bootstrap for machines without a suitable Python interpreter.
+- Offer missing dependencies with an explicit review and consent step. Never
+  silently elevate privileges or change host security settings. The prototype
+  currently reports missing tools; it does not install them.
+- Keep the release signing key in institutional custody, outside the public
+  repository and ordinary CI. A named custodian and recovery procedure still
+  need to be established.
+- Start with a workstation-only release (`clients: {}`) after verifying bootstrap
+  trust, signing arrangements and platform readiness. No native artefact or
+  Deployment settings belong in it. Add Client versions only after the separate
+  checks above. These decisions do not enable the production key or publish assets.
