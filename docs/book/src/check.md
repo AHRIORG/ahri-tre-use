@@ -1,11 +1,11 @@
 # Check this computer
 
-Use these two commands before signing in, especially after switching computers or updating a Client. Run them in the `ahri-tre-use` folder, not inside a Deployment shell.
+Use these two commands before signing in, especially after switching computers or updating a Client. Run them from your [project workspace](workspace.md#return-to-your-project), not inside a Deployment shell.
 
 ## 1. Find the Deployment name
 
 ```bash
-./scripts/tre-use list
+"$TRE_USE" list
 ```
 
 Example with one Deployment configured for Client access only:
@@ -20,7 +20,7 @@ example                0.18.0-rc.3        -                  1
 ## 2. Check the selected entry
 
 ```bash
-./scripts/tre-use check example
+"$TRE_USE" check example
 ```
 
 Example on WSL2:

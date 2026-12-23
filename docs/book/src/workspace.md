@@ -14,29 +14,30 @@ A project can move from a training Deployment to a research Deployment without c
 
 ## Start a project today
 
-Start in the folder you cloned in [Get the right tools](handoff.md#2-get-the-workstation-scripts-from-github). In Bash, save the path to the command **before** changing folders. `TRE_USE` is a shortcut for this terminal, not a Deployment setting.
-
-```bash
-export TRE_USE="$PWD/scripts/tre-use"
-"$TRE_USE" doctor
-```
-
-If the command isn't found, check your starting folder. Once local checks pass, make a new workspace. Choose an unused project name. For an existing project, just change to its folder.
+After preparing your terminal on [macOS](mac.md) or [WSL2](wsl.md), choose an unused project name. If you already have a project folder, open it instead and skip the creation commands.
 
 ```bash
 mkdir -p "$HOME/tre-work"
 mkdir -m 700 "$HOME/tre-work/visit-summary" && cd "$HOME/tre-work/visit-summary"
 ```
 
-Confirm the folder with `pwd`. Run the tool from here without copying it:
+Check your location with `pwd`. If a command failed or you are in the wrong folder, stop before creating files. You can start by writing a `README.md` that describes the question you want to answer.
+
+**First time on this computer?** [Get the workstation tools](handoff.md) from this folder. The instructions put the software outside your project and show how to call it from here.
+
+## Return to your project
+
+In each new Bash terminal, open the project and set `TRE_USE` to the absolute path of your trusted workstation command. Adjust both paths if you chose different locations.
 
 ```bash
+cd "$HOME/tre-work/visit-summary"
+export TRE_USE="$HOME/ahri-tre-use/scripts/tre-use"
 "$TRE_USE" list
 ```
 
-An empty table means this account has no configured Deployments. You can still write and test code against fictional examples. In a new terminal, set `TRE_USE` again from the tools checkout. Where this handbook shows `./scripts/tre-use` in that checkout, use `"$TRE_USE"` from the project instead.
+`TRE_USE` is a shortcut for this terminal, not a Deployment setting. An empty table means this account has no configured Deployments. You can still write and test code against fictional examples.
 
-If you use Freehand and have installed it separately, start it here, **not** inside a Deployment shell:
+If you installed Freehand separately, [check what you can share](disclosure.md), then start it here, **not** in a Deployment shell. Keep sign-in in a separate private terminal.
 
 ```bash
 freehand
@@ -85,4 +86,4 @@ On **WSL**, isolated Client workflows run in a temporary environment. A file the
 
 **Available now:** manual folders, Git, the existing commands and an agent you install yourself. **Planned:** a workspace creation command, automated source checks and an optional AHRI-TRE skill. None is required for these examples.
 
-**Next:** [Decide what to share with an agent](disclosure.md).
+**Next:** [Get the workstation tools](handoff.md).

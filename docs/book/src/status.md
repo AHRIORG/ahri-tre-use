@@ -4,7 +4,7 @@
 
 ## Before connecting
 
-Confirm the exact Deployment, host, SSH user, installation prefix, expected release and authority to read the console. Verify the SSH host key through a trusted channel and configure the approved alias and non-interactive SSH authentication. Do not disable host verification. The remote host needs Bash, `sudo` and `jq`.
+In a private terminal, [set the command shortcut](workspace.md#return-to-your-project). Confirm the exact Deployment, host, SSH user, installation prefix, expected release and authority to read the console. Verify the SSH host key through a trusted channel and configure the approved alias and non-interactive SSH authentication. Do not disable host verification. The remote host needs Bash, `sudo` and `jq`.
 
 Example administration-only `deployment.json` for the [private inventory](inventory.md). If a Client entry already exists for this Deployment, use its existing file with the approved `server` section, not a duplicate entry.
 
@@ -26,7 +26,7 @@ Use the installed release tag **with** `v`. A local `check` confirms only that t
 ## 1. Test the SSH connection
 
 ```bash
-./scripts/tre-use status example --check-ssh
+"$TRE_USE" status example --check-ssh
 ```
 
 Success verifies pinned SSH and remote prerequisites. No `sudo` is run and neither the console nor Deployment identity has been verified yet. If the host key differs, stop and contact the host owner.
@@ -36,7 +36,7 @@ Success verifies pinned SSH and remote prerequisites. No `sudo` is run and neith
 In a private terminal, with approval to use remote `sudo`:
 
 ```bash
-./scripts/tre-use status example
+"$TRE_USE" status example
 ```
 
 Respond only to the expected remote prompt. The command verifies the installed owner, Deployment ID, installation prefix, layout, application role and release. An unexpected identity or release is a reason to stop, not to edit the inventory to match.

@@ -1,28 +1,41 @@
 # Apple Silicon Mac
 
-Open Terminal on your Mac desktop. If your usual shell is zsh, type `bash` first. Check the platform and tools:
+Use this page if you have a Mac with an Apple chip. On Windows, follow [Windows with WSL2](wsl.md) instead.
+
+## Open a Bash terminal
+
+Press **Command–Space**, type **Terminal** and press **Return**. In the window that opens, type each command and press **Return**:
 
 ```bash
+bash
 uname -sm
-command -v bash git jq tar shasum
 ```
 
-Expect `Darwin arm64` and one path per tool. On GitHub, **`aarch64-apple-darwin` means macOS on Apple Silicon**. If an Apple Silicon Mac reports `x86_64`, reopen Terminal without Rosetta before choosing a download.
+Expect `Darwin arm64`. If your Apple Silicon Mac reports `x86_64`, quit Terminal. In Finder, open **Applications → Utilities**, select **Terminal** and press **Command–I**. If **Open using Rosetta** is selected, clear it. Reopen Terminal and repeat the commands.
 
-If Git is missing, follow the macOS developer tools prompt. If you already use Homebrew, install the JSON tool with `brew install jq`. Alternatively, use the official [jq download](https://jqlang.org/download/).
+## Check Git and install it if needed
 
-## Find and use the Client
+Git downloads the workstation scripts. To check that Git actually works, run:
 
-[Find your Client directory](handoff.md#3-find-an-existing-client) or follow the first installation procedure. Simply unpacking the Client isn't enough: the installer must register it for your account so it can store sign-in information securely. The workstation checks registration before starting a shell or workflow. If registration fails, check the selected directory against your installation receipt. Do not start another installation over it.
+```bash
+git --version
+```
 
-## Before signing in
+If you see `git version` followed by a number, continue to [Check the other tools](#check-the-other-tools). Otherwise, macOS may offer to install the **Command Line Tools**. These include Git. You don't need the full Xcode app.
 
-Your browser needs to trust the site you return to after ORCID sign-in. macOS keeps a list of trusted certificate authorities in Keychain. Browsers such as Safari use that list to check that a site is genuine. **If your browser already trusts the sign-in site, you needn't change anything.** Other browsers may use their own trust settings.
+1. If the installation window is already open, go to step 2. If no window appeared and Git didn't report a version, run `xcode-select --install` in Terminal to request it.
+2. Click **Install**. Read the licence agreement and click **Agree** if you accept it.
+3. Leave your Mac connected to the internet while it downloads and installs the tools. When installation finishes, click **Done**.
+4. Return to Terminal and run `git --version` again. Confirm that it now prints a version number.
 
-The Client checks the Trusted runtime separately using the certificates in `client.toml`. If the browser warns about a certificate, stop. Check the network, hostname and your organization's published trust instructions. Never accept an unknown certificate or bypass the warning.
+If macOS says the tools are already installed but Git still fails, check **System Settings → General → Software Update** for Command Line Tools updates. If installation is blocked or Git still doesn't work, ask your IT support team before continuing.
 
-## Use one Client at a time
+## Check the other tools
 
-Finish and [clean up](cleanup.md) one account and Deployment before starting another, including in other terminals. `qualify`, `workflow`, `shell` and `run` use a lock to prevent overlapping tasks. Other native Client programs may not respect that lock. If it is busy, return to the original terminal. Never delete the lock to force entry.
+```bash
+command -v bash jq tar shasum
+```
 
-**Next:** [Download the tools from GitHub](handoff.md#2-get-the-workstation-scripts-from-github).
+Expect four paths, one per tool. If `jq` is missing and you already use Homebrew, run `brew install jq`. Otherwise, follow the [official jq installation instructions](https://jqlang.org/download/) for macOS or ask IT to install it. Repeat the check and confirm that `jq --version` prints a version.
+
+**Next:** Keep this terminal open and [set up your project workspace](workspace.md#start-a-project-today).

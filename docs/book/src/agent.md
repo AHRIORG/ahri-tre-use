@@ -24,10 +24,10 @@ The agent can use `"$TRE_USE" check example --format json` for a configured Clie
 >
 > **Agent:** In your private terminal, run the access check below. Complete sign-in in your browser. Tell me whether verification **and cleanup** succeeded. Don't send me the sign-in link.
 
-From the tools checkout, in a separate terminal outside the agent's session:
+In a separate private terminal outside the agent's session, [open your workspace and set the shortcut](workspace.md#return-to-your-project), then run:
 
 ```bash
-./scripts/tre-use qualify example research --execution-profile research-standard
+"$TRE_USE" qualify example research --execution-profile research-standard
 ```
 
 [Check the final message](qualify.md#read-the-result). A successful check closes its Session, signs out and stops the daemon. It does not establish permission to read any particular Dataset. If interrupted, [confirm cleanup](help.md#interrupted-cleanup) before trying again.

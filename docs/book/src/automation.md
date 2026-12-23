@@ -4,10 +4,10 @@ Choose `run` for one trusted command, `workflow` for an end-to-end task with hum
 
 ## Check the selected Client version
 
-After [local checks](check.md), run this in the `ahri-tre-use` folder:
+After [local checks](check.md), run this from your [project workspace](workspace.md#return-to-your-project):
 
 ```bash
-./scripts/tre-use run example -- ahri-tre --non-interactive version --format json
+"$TRE_USE" run example -- ahri-tre --non-interactive version --format json
 ```
 
 Everything after `--` is the executable and its arguments. Expect the native version result for your package; no browser is needed. The output is passed through, not wrapped as a `tre-use` result. `run` checks for an idle Client before and after. It does not sign you out for you. Don't split login, Session work and logout across separate `run` calls.
@@ -19,7 +19,7 @@ Use this when another tool needs the result. For ordinary browsing use the TRE B
 [Prepare your trusted browser and idle Client](qualify.md#prepare-for-sign-in). Choose **one** example below; each starts a fresh login.
 
 ```bash
-./scripts/tre-use workflow example list-studies --datastore research \
+"$TRE_USE" workflow example list-studies --datastore research \
   --execution-profile research-standard
 ```
 
@@ -32,7 +32,7 @@ This alternative runs in Bash. `--format json` changes the result, **not** the s
 ```bash
 (
   set -o pipefail
-  ./scripts/tre-use workflow example list-studies --datastore research \
+  "$TRE_USE" workflow example list-studies --datastore research \
     --execution-profile research-standard --format json |
     jq -es 'if length == 1 and .[0].ok == true and
                   .[0].data.cleanup == "passed" and

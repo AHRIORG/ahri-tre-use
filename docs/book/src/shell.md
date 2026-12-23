@@ -4,10 +4,10 @@ Use a shell when several commands need the same login. **You own cleanup.** If y
 
 ## 1. Select a Deployment
 
-Complete the [sign-in preparations](qualify.md#prepare-for-sign-in), then run this in the `ahri-tre-use` folder:
+Complete the [sign-in preparations](qualify.md#prepare-for-sign-in), then run this from your [project workspace](workspace.md#return-to-your-project):
 
 ```bash
-./scripts/tre-use shell example
+"$TRE_USE" shell example
 ```
 
 Look for `[tre-use:example] $`. This prompt means the Client and connection file are selected. It does **not** mean you are signed in or have selected a Datastore. Use `ahri-tre` in this shell; do not supply another `--config`.

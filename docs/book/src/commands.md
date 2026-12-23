@@ -1,6 +1,6 @@
 # Command quick reference
 
-From the `ahri-tre-use` folder, run `./scripts/tre-use` followed by one of the forms below. Replace `NAME` with your local Deployment name, `KEY` with the [Datastore key](inventory.md#what-is-a-datastore-key) and `PROFILE` with the approved Execution profile. Brackets mark optional arguments; don't type the brackets.
+From your [project workspace](workspace.md#return-to-your-project), run `"$TRE_USE"` followed by one of the forms below. Replace `NAME` with your local Deployment name, `KEY` with the [Datastore key](inventory.md#what-is-a-datastore-key) and `PROFILE` with the approved Execution profile. Brackets mark optional arguments; don't type the brackets.
 
 | Arguments | Purpose |
 | --- | --- |

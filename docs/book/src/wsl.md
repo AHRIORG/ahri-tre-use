@@ -1,13 +1,15 @@
 # Windows with WSL2
 
-Open your Linux terminal in WSL2, not PowerShell. Use your Linux home folder rather than a Windows drive under `/mnt/`.
+On a Mac, use [Apple Silicon Mac](mac.md) instead. On Windows, if you do not yet have WSL2, follow [Microsoft’s WSL installation instructions](https://learn.microsoft.com/windows/wsl/install) and complete the Linux account setup first.
+
+Open your Linux distribution (for example, **Ubuntu**) from the Windows Start menu. Run the commands below in that Linux terminal, not PowerShell. Use your Linux home folder rather than a Windows drive under `/mnt/`.
 
 ```bash
 cd ~
 uname -sm
 ```
 
-Expect `Linux x86_64`. On GitHub, choose files marked `x86_64-unknown-linux-gnu` for a supported Linux distribution such as Ubuntu on WSL2.
+Expect `Linux x86_64`. If the result differs, check [platform compatibility](compatibility.md) before continuing.
 
 ## Check the tools
 
@@ -24,12 +26,6 @@ sudo apt update
 sudo apt install bash git jq tar coreutils ca-certificates bubblewrap
 ```
 
-Review the package list before confirming. Repeat the tool check afterwards. Use your **ordinary account**, not `sudo`, to run the Client. If Linux won't allow bubblewrap to create an isolated environment, check your [WSL setup](https://learn.microsoft.com/windows/wsl/systemd) and local security policy. Don't disable security controls to continue.
+Review the package list before confirming. Repeat the tool check afterwards. Confirm that `git --version` and `jq --version` each print a version. Run the remaining steps as your ordinary user, without `sudo`.
 
-## What happens when you leave?
-
-Each `shell`, `run`, `qualify` or `workflow` gets a temporary home folder. Your usual home files aren't available inside it. Files you create there disappear when the command ends.
-
-**Deleting that temporary space is not the same as signing out.** If you close the terminal unexpectedly, the Client can lose its local sign-in information before it tells the Deployment to end your login. A login or Session may still be active there. In a manual shell, [close your Session, log out and stop the daemon](cleanup.md) before leaving. If the terminal is already gone, follow [interrupted cleanup](help.md#interrupted-cleanup).
-
-**Next:** [Download the tools from GitHub](handoff.md#2-get-the-workstation-scripts-from-github).
+**Next:** Keep this terminal open and [set up your project workspace](workspace.md#start-a-project-today).

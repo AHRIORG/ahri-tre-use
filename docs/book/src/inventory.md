@@ -5,7 +5,7 @@ Your **Deployment inventory** is a private list of the AHRI-TRE Deployments you 
 ## Use an existing entry first
 
 ```bash
-./scripts/tre-use list
+"$TRE_USE" list
 ```
 
 If the intended Deployment is listed, [check the entry](check.md). Don't create a second one for the same Deployment ID.
@@ -40,7 +40,7 @@ jq -r '.datastores[]? | [.key, (.execution_profiles | join(", "))] | @tsv' \
   "$HOME/.config/ahri-tre-use/deployments/example/deployment.json"
 ```
 
-The first column is the key you use in `./scripts/tre-use qualify example research`. This is a local lookup, not a live access check.
+The first column is the key you use in `"$TRE_USE" qualify example research`. This is a local lookup, not a live access check.
 
 ## Add a new entry
 
@@ -57,7 +57,7 @@ The first column is the key you use in `./scripts/tre-use qualify example resear
 
 ## Configuration reference
 
-For a Client-only entry, use this structure in a plain-text editor. Replace the example IDs, version, [Client directory](handoff.md#3-find-an-existing-client), checksum, key and profile. Keep `schema_version` at `1`.
+For a Client-only entry, use this structure in a plain-text editor. Replace the example IDs, version, [Client directory](client.md#find-an-existing-client), checksum, key and profile. Keep `schema_version` at `1`.
 
 ```json
 {

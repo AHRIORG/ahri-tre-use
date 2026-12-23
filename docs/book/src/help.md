@@ -10,11 +10,11 @@ Opening a shell selects a Deployment, not a Session. If you have already opened 
 
 | Symptom | What to do |
 | --- | --- |
-| Command not found | Start in the `ahri-tre-use` folder with `scripts/` intact or [use the full path](workspace.md#start-a-project-today). Check Bash and `jq`. Use `ahri-tre` inside the Deployment shell. Don't reinstall just because it isn't on your search path. |
+| Command not found | [Set the shortcut again](workspace.md#return-to-your-project). Check that `TRE_USE` points to `scripts/tre-use` in your tools checkout. Check Bash and `jq`. Use `ahri-tre` inside the Deployment shell. Don't reinstall just because it isn't on your search path. |
 | Empty list or unknown Deployment | [Check the inventory](inventory.md) for your current OS account. Use the local folder name, not the host or profile. |
 | Invalid inventory or duplicate ID | All entries must be valid, including ones not selected. Check for backup folders, links, unknown fields and duplicate Deployment IDs. Check your original records before changing any entry. |
 | Missing bootstrap, checksum or Deployment ID mismatch | Stop. Verify the independently provided checksum, original connection file and intended Deployment. |
-| Client diagnostics or registration failed | Check the approved version, complete package and platform. Review [WSL isolation](wsl.md) or [Mac registration](mac.md). |
+| Client diagnostics or registration failed | Check the approved version, complete package and platform. Review [WSL isolation](compatibility.md#wsl2-temporary-files-and-sign-out) or [Mac registration](client.md#check-the-installation). |
 
 ## Connection and cleanup
 

@@ -29,7 +29,7 @@ Stay in the original shell. Run **one command at a time**, checking success befo
    exit 0
    ```
 
-**Success:** your original workstation prompt returns without a cleanup warning. You can now choose another Deployment using `./scripts/tre-use shell` with its own name. Changing a configuration path cannot retarget a running daemon.
+**Success:** your original workstation prompt returns without a cleanup warning. You can now choose another Deployment using `"$TRE_USE" shell` with its own name. Changing a configuration path cannot retarget a running daemon.
 
 ## If the shell asks you to return
 

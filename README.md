@@ -23,7 +23,7 @@ and looks for Client packages without choosing one. A missing Client and an empt
 inventory are normal on a new workstation. Neither command needs GitHub credentials,
 a Client login or a connection to a Deployment.
 
-For live work, [obtain a compatible native Client](docs/book/src/handoff.md)
+For live work, [obtain a compatible native Client](docs/book/src/client.md)
 and [configure a Deployment](docs/book/src/inventory.md) using trusted settings.
 This repository does not contain the native binaries, credentials or Deployment
 configuration. Downloading these tools does not grant access to data.
