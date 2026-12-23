@@ -3,6 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 work=$(mktemp -d)
+# Doctor reports physical paths; macOS temporary paths can start with /var.
+work=$(cd "$work" && pwd -P)
 trap 'rm -rf -- "$work"' EXIT
 export HOME="$work/PRIVATE home"
 tools=$work/tools

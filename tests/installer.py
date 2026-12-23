@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import os
+import platform
 import shutil
 from pathlib import Path
 import subprocess
@@ -17,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE = ROOT / 'docs/contracts/releases-v1/catalogue.example.json'
 LINUX = 'x86_64-unknown-linux-gnu'
 MAC = 'aarch64-apple-darwin'
+HOST_TARGET = MAC if platform.system() == 'Darwin' else LINUX
 INSTALLER = (ROOT / 'install.py').read_text()
 
 
@@ -163,25 +165,32 @@ cp -R bin share "$3/current/"
         self.cli('--apply', '--client', '1.2.3')
         self.assertTrue((self.home / 'called').exists())
         self.assertFalse(self.command.exists())
-        self.assertIn('/client-v1.2.3/ahri-tre-1.2.3-' + LINUX + '.tar', (self.stage / 'requests').read_text())
+        self.assertIn('/client-v1.2.3/ahri-tre-1.2.3-' + HOST_TARGET + '.tar', (self.stage / 'requests').read_text())
 
-    def test_simulated_mac(self):
-        self.script.write_text(self.script.read_text().replace('platform.system(), platform.machine()',
-                                                               "'Darwin', 'arm64'"))
+    def test_other_platform(self):
+        if HOST_TARGET == MAC:
+            target, host, tools = LINUX, "'Linux', 'x86_64'", ('bwrap', 'sha256sum')
+        else:
+            target, host, tools = MAC, "'Darwin', 'arm64'", ('shasum',)
+        # Only discovery is expected for the simulated platform. Fail if invoked.
+        for tool in tools:
+            if not shutil.which(tool, path=self.env['PATH']):
+                (self.stage / tool).symlink_to('/usr/bin/false')
+        self.script.write_text(self.script.read_text().replace('platform.system(), platform.machine()', host))
         self.cli('--apply', '--client', '1.2.3')
-        self.assertIn(MAC + '.tar', (self.stage / 'requests').read_text())
+        self.assertIn(target + '.tar', (self.stage / 'requests').read_text())
 
     def test_refuse_archive(self):
         for case, error in [({'worker': True}, 'only the Client'), ({'escape': True}, 'archive path'),
                             ({'symlink': True}, 'Unsafe archive'), ({'version': '1.2.4'}, 'manifest')]:
             with self.subTest(case=case):
                 self.doc['sequence'] += 1
-                self.native(LINUX, **case)
+                self.native(HOST_TARGET, **case)
                 self.cli('--apply', '--client', '1.2.3', error=error)
                 self.assertFalse((self.home / 'called').exists())
 
     def test_failed_native_handoff(self):
-        self.native(LINUX, fail=True)
+        self.native(HOST_TARGET, fail=True)
         self.cli('--apply', '--client', '1.2.3', error='exit status 19')
 
     def test_tampering(self):

@@ -18,7 +18,8 @@ Retain notices for separately licensed material. For vulnerabilities, use
 
 Run from the repository root. On Linux the offline shell tests use Bash, `jq`,
 bubblewrap with working user namespaces, coreutils and util-linux. They use
-synthetic fixtures, not a live Deployment.
+synthetic fixtures, not a live Deployment. On Apple Silicon macOS, run the same
+loop; Linux namespace and util-linux terminal checks still need a Linux run.
 
 ```bash
 for suite in tests/*.sh; do bash "$suite" || break; done
@@ -37,5 +38,5 @@ Open <http://127.0.0.1:3000/> and press Ctrl+C when finished. Do not commit gene
 For changes to the [maintainer release checks](docs/release-review.md), run
 `python3 tests/client-release.py`. These tests use synthetic archives only.
 For [installer and release catalogue](docs/contracts/releases-v1/README.md)
-changes, also run `python3 tests/installer.py` on Linux with Python 3.9+ and
-OpenSSL. It signs temporary synthetic fixtures and makes no network requests.
+changes, also run `python3 tests/installer.py` on either supported platform with
+Python 3.9+ and OpenSSL. It signs temporary synthetic fixtures and makes no network requests.

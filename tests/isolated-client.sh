@@ -1,6 +1,10 @@
 #!/bin/bash
 # No network, live Client, credentials or Deployment required.
 set -euo pipefail
+if [[ $(uname -s) != Linux ]]; then
+  echo 'SKIP: isolated Client tests require Linux namespaces and bubblewrap.'
+  exit 0
+fi
 cd "$(dirname "$0")/.."
 export CLIENT_ROOT=$(mktemp -d)
 trap 'rm -rf -- "$CLIENT_ROOT"' EXIT
