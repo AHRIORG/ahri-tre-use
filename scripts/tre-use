@@ -1,7 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 usage() {
-  echo 'Usage: tre-use doctor [--client-root DIR] [--show-paths] [--format text|json]
+  echo 'Usage: tre-use --version
+       tre-use doctor [--client-root DIR] [--show-paths] [--format text|json]
        tre-use list [--format text|json]
        tre-use check DEPLOYMENT [--format text|json]
        tre-use status DEPLOYMENT [--check-ssh | --batch] [--format text|json]
@@ -11,9 +12,18 @@ usage() {
        tre-use run DEPLOYMENT -- COMMAND [ARG ...]' >&2
   exit 2
 }
+case $0 in
+  */*) scripts=$(cd "${0%/*}" && pwd) ;;
+  *) scripts=$PWD ;;
+esac
 operation=${1:-}
 selected=''
 case ${1:-} in
+  --version)
+    [[ $# == 1 ]] || usage
+    version=$(<"$scripts/../VERSION")
+    printf 'tre-use %s\n' "$version"
+    exit 0 ;;
   doctor)
     shift
     client_root=''
@@ -65,10 +75,6 @@ elif [[ $# != 0 ]]; then
   format=$2
 fi
 root="${HOME:?}/.config/ahri-tre-use/deployments"
-case $0 in
-  */*) scripts=$(cd "${0%/*}" && pwd) ;;
-  *) scripts=$PWD ;;
-esac
 entries() {
   local dir name record requested=$selected
   if [[ -L $root || ( -e $root && ( ! -d $root || ! -r $root || ! -x $root ) ) ]]; then

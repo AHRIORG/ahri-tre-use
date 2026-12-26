@@ -6,6 +6,8 @@ work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 export HOME="$work/home with spaces"
 root="$HOME/.config/ahri-tre-use/deployments"
+[[ $(env -u HOME ./scripts/tre-use --version) == "tre-use $(<VERSION)" ]]
+if ./scripts/tre-use --version extra 2>/dev/null; then exit 1; fi
 list() { ./scripts/tre-use list "$@"; }
 list --format json | jq -e '. == {ok:true,data:{deployments:[]}}' >/dev/null
 [[ ! -e $root ]]

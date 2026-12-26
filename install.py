@@ -23,7 +23,7 @@ DOWNLOAD = 'https://github.com/AHRIORG/ahri-tre-use/releases/download'
 TARGETS = {('Linux', 'x86_64'): 'x86_64-unknown-linux-gnu',
            ('Darwin', 'arm64'): 'aarch64-apple-darwin'}
 ROOT = '.local/share/ahri-tre-use/installer'
-TOOLS = set('''LICENSE scripts/tre-use scripts/tre scripts/isolated-client scripts/inventory.jq
+TOOLS = set('''LICENSE VERSION scripts/tre-use scripts/tre scripts/isolated-client scripts/inventory.jq
 scripts/check-connection.sh scripts/check-datastores.sh scripts/check-session.sh
 scripts/list-datasets.sh scripts/server-status.sh scripts/lib/bound-bin/ahri-tre
 scripts/lib/check.sh scripts/lib/client-idle.sh scripts/lib/client.sh scripts/lib/doctor.sh

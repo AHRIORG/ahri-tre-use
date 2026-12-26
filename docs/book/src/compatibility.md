@@ -14,6 +14,14 @@ Both platforms can check local settings, verify access, open an interactive shel
 
 Use a Client release compatible with your Deployment. A newer download isn't necessarily compatible. These instructions don't cover native Windows, Intel Macs or Windows on Arm.
 
+## Workstation and Client versions
+
+Run `"$TRE_USE" --version` to identify your workstation tools. The Client and Deployment have independent versions. **Do not match their version numbers to the workstation version.**
+
+- Offline workstation checks need no Client.
+- For live work, use the exact native Client release approved for your Deployment and platform. [Find the installed Client](client.md), [check its version against your settings](check.md) and [verify access](qualify.md).
+- There is no verified range of Client versions for all Deployments. `0.18.0-rc.3` in the examples is illustrative, not a support guarantee.
+
 ## WSL2: temporary files and sign-out
 
 Each `shell`, `run`, `qualify` or `workflow` gets a temporary home folder. Your usual home files aren't available inside it. Files you create there disappear when the command ends.

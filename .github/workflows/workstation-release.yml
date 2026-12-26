@@ -1,0 +1,69 @@
+name: Workstation release
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Publish this new workstation tag from main (vMAJOR.MINOR.PATCH)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify version, CLI and changelog
+        env:
+          TAG: ${{ inputs.tag }}
+        run: python3 tools/workstation-release.py "${TAG:-v$(cat VERSION)}"
+      - name: Check handbook
+        run: |
+          bash .github/install-mdbook.sh
+          PATH="$RUNNER_TEMP:$PATH" python3 tests/handbook.py
+      - name: Run offline suites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap jq
+          for suite in tests/*.sh; do bash "$suite"; done
+          python3 tests/installer.py
+          python3 tests/client-release.py
+          python3 tests/workstation-release.py
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-24.04
+    concurrency: workstation-release
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Publish the checked commit as a new release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          python3 tools/workstation-release.py "$TAG" > "$RUNNER_TEMP/notes.md"
+          if git show-ref --verify --quiet "refs/tags/$TAG"; then
+            echo 'Refusing to reuse a published tag.' >&2
+            exit 1
+          fi
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          gh release create "$TAG" --target "$GITHUB_SHA" --latest \
+            --title "AHRI-TRE Workstation $TAG" --notes-file "$RUNNER_TEMP/notes.md"
+      # Releases made with GITHUB_TOKEN do not trigger other release workflows.
+      - name: Refresh both handbook channels
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run documentation.yml --ref main

@@ -4,7 +4,7 @@ For live work you need the **Client** (`ahri-tre` and its background service, `a
 
 ## Find an existing Client
 
-If `"$TRE_USE" list` already showed your Deployment, [check the existing entry](check.md) before downloading anything. Otherwise, ask your organization for the compatible Client release for the Deployment you intend to use. Don't assume the newest release is suitable.
+If `"$TRE_USE" list` already showed your Deployment, [check the existing entry](check.md) before downloading anything. Otherwise, ask your organization for the [compatible Client release](compatibility.md#workstation-and-client-versions) for the Deployment you intend to use. Don't assume the newest release is suitable.
 
 If `doctor` found no Client, skip to [Install a missing Client](#install-a-missing-client). Otherwise, show the installation directories:
 

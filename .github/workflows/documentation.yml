@@ -3,6 +3,8 @@ name: Workstation handbook
 on:
   pull_request:
     paths:
+      - 'VERSION'
+      - '.github/install-mdbook.sh'
       - 'docs/book/**'
       - 'scripts/**'
       - 'tests/handbook.py'
@@ -29,11 +31,7 @@ jobs:
           ref: ${{ github.event_name == 'pull_request' && github.sha || 'main' }}
           persist-credentials: false
       - name: Verify and unpack mdBook 0.5.4
-        working-directory: ${{ runner.temp }}
-        run: |
-          curl -fsSL --retry 3 -o mdbook.tar.gz https://github.com/rust-lang/mdBook/releases/download/v0.5.4/mdbook-v0.5.4-x86_64-unknown-linux-gnu.tar.gz
-          echo '3f28de05dafca9d0f2eab99c662116b0e37b89b1d96a08f8f430b9eeae958cd7  mdbook.tar.gz' | sha256sum --check -
-          tar xzf mdbook.tar.gz mdbook
+        run: bash .github/install-mdbook.sh
       - name: Check the development handbook
         env:
           MDBOOK_OUTPUT__HTML__SITE_URL: /ahri-tre-use/dev/book/
@@ -60,11 +58,13 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           TAG: ${{ steps.latest.outputs.tag }}
+          HANDBOOK_CHANNEL: Production
           MDBOOK_OUTPUT__HTML__SITE_URL: /ahri-tre-use/stable/book/
           HANDBOOK_OUTPUT: ${{ runner.temp }}/site/stable/book
         run: |
           cd "$RUNNER_TEMP/site"
           if [[ -n "$TAG" ]]; then
+            test "v$(cat "$GITHUB_WORKSPACE/released/VERSION")" = "$TAG"
             HANDBOOK_SOURCE="$GITHUB_WORKSPACE/released/docs/book" PATH="$RUNNER_TEMP:$PATH" python3 "$GITHUB_WORKSPACE/tests/handbook.py"
           else
             mkdir -p stable/book

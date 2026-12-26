@@ -4,6 +4,7 @@ From your [project workspace](workspace.md#return-to-your-project), run `"$TRE_U
 
 | Arguments | Purpose |
 | --- | --- |
+| `--version` | Print the workstation version offline. This is not the [Client version](compatibility.md#workstation-and-client-versions). |
 | `doctor [--client-root DIR] [--show-paths]` | [Check this workstation](handoff.md#check-workstation-readiness) before setup. Use `--show-paths` to see Client directories. Select only a trusted absolute directory. |
 | `list` | [List expectations](check.md) offline. No Client required. |
 | `check NAME` | [Check local prerequisites](check.md) for the configured capabilities. |

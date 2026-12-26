@@ -92,7 +92,13 @@ if __name__ == '__main__':
         work = Path(tmp).resolve()
         chapters = check_sources(work / 'home')
         site = work / 'ahri-tre-use'
-        subprocess.run(['mdbook', 'build', BOOK, '--dest-dir', site], check=True)
+        version = (BOOK.parents[1] / 'VERSION').read_text().strip()
+        channel = os.environ.get('HANDBOOK_CHANNEL', 'Development')
+        title = f'AHRI-TRE Workstation Handbook — {channel} v{version}'
+        subprocess.run(['mdbook', 'build', BOOK, '--dest-dir', site], check=True,
+                       env={**os.environ, 'MDBOOK_BOOK__TITLE': title})
+        if title not in (site / 'index.html').read_text():
+            raise SystemExit('Missing workstation version in the rendered handbook.')
         check_output(site, chapters)
         if destination := os.environ.get('HANDBOOK_OUTPUT'):
             shutil.copytree(site, destination)

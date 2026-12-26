@@ -8,24 +8,26 @@ changes a Deployment or requires a public workflow to read a private repository.
 ## Workstation scripts
 
 From the public repository, use a reviewed commit, not the working tree. Review
-`git ls-tree -r "$revision" -- LICENSE scripts` for unexpected entries first.
+`git ls-tree -r "$revision" -- LICENSE VERSION scripts` for unexpected entries first.
 Use a new private directory outside all checkouts. The following Bash example
-pins the first commit containing both `doctor` and the connection contract:
+uses a reviewed workstation release tag:
 
 ```bash
 set -euo pipefail
 umask 077
 stage=$(mktemp -d)
-revision=c4f08e25e1ba633c5e59073c6391cb6cdd57fa80
+tag=v0.1.0  # substitute the reviewed release tag
+revision=$(git rev-parse --verify "refs/tags/$tag^{commit}")
+test "v$(git show "$revision:VERSION")" = "$tag"
 name=ahri-tre-use-$revision
 git -c tar.umask=0022 archive --format=tar --prefix="$name/" "$revision" \
-  -- LICENSE scripts > "$stage/$name.tar"
+  -- LICENSE VERSION scripts > "$stage/$name.tar"
 (cd "$stage" && sha256sum "$name.tar" > "$name.tar.sha256")
 ```
 
 On a trusted Linux release machine, repeat the build and compare the bytes.
 Check the embedded commit with `git get-tar-commit-id` and inspect the file list.
-Smoke-test `./scripts/tre-use doctor` and `./scripts/tre-use list` from a fresh
+Smoke-test `./scripts/tre-use --version`, `./scripts/tre-use doctor` and `./scripts/tre-use list` from a fresh
 unpacked copy with an empty home. Preserve [attribution](../README.md#licence-and-attribution)
 in the release notes. Never publish a workstation directory or a wildcard of the
 staging area.

@@ -11,6 +11,13 @@ WSL2 on AMD64 or macOS on Apple Silicon. Check your configuration, verify
 Datastore access, open an interactive shell or run a repeatable workflow.
 Use the TRE Browser for routine exploration of Studies and Datasets.
 
+## Workstation versions
+
+Run `./scripts/tre-use --version` offline. [VERSION](VERSION) identifies the
+workstation tools and handbook, independently of the [native Client](docs/book/src/compatibility.md#workstation-and-client-versions).
+For a reproducible checkout use the tag of a [published release](https://github.com/AHRIORG/ahri-tre-use/releases),
+not `main`, which can contain unreleased changes. See the [changelog](CHANGELOG.md).
+
 ## Start here
 
 Read the [Workstation Handbook](docs/book/src/index.md) or browse its

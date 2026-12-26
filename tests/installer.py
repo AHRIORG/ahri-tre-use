@@ -66,7 +66,7 @@ cp -- "${3##*/}" "$2"
         tools = self.doc['workstation']
         self.tools = self.stage / f"ahri-tre-use-{tools['revision']}.tar"
         with tarfile.open(self.tools, 'w') as tar:
-            for name in ['LICENSE', 'scripts']:
+            for name in ['LICENSE', 'VERSION', 'scripts']:
                 tar.add(ROOT / name, arcname=f'{self.tools.stem}/{name}')
         tools['asset'] = description(self.tools)
         self.native(LINUX)
@@ -136,6 +136,8 @@ cp -R bin share "$3/current/"
     def test_tools_repeat_and_failed_update(self):
         self.cli('--apply')
         self.cli('--apply')
+        self.assertEqual(subprocess.check_output([self.command, '--version'], env=self.env, text=True),
+                         'tre-use ' + (ROOT / 'VERSION').read_text())
         self.assertIn('DEPLOYMENT', subprocess.check_output([self.command, 'list'], env=self.env, text=True))
         previous = self.command.read_bytes()
         self.tools.write_bytes(b'X' * self.tools.stat().st_size)

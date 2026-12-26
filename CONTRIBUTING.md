@@ -55,15 +55,37 @@ HTML is needed. Review the handbook for public release before enabling Pages.
 3. Wait for `check` and `deploy` to pass. Approve the `github-pages` deployment
    if prompted. Open [Development](https://ahriorg.github.io/ahri-tre-use/dev/book/)
    and check a chapter and the search box. Each push to `main` refreshes Development.
-4. When ready for production, open [Draft a new release](https://github.com/AHRIORG/ahri-tre-use/releases/new).
-   Choose or create a version tag on the reviewed commit containing the handbook
-   and workflow. Leave **Set as a pre-release** unchecked, mark it as the latest
-   release and click **Publish release**. A tag alone does not publish Production.
-5. Check the new workflow run and open [Production](https://ahriorg.github.io/ahri-tre-use/stable/book/).
-   Before the first release this page links to Development. Afterwards it uses
-   the latest release's handbook, even when `main` changes.
+4. Follow [Release the workstation](#release-the-workstation) to publish Production.
+   Before the first release, [Production](https://ahriorg.github.io/ahri-tre-use/stable/book/)
+   links to Development. Later builds read the handbook and version from the
+   latest release tag, not from `main`.
 
-If deployment is blocked, check **Settings → Environments → github-pages**.
-Deployment rules must allow `main` and the release tags you use. Alternatively,
-run the workflow manually on `main` after publishing the release. This also
-refreshes both channels after changing which release is marked latest.
+If the handbook deployment fails, check **Settings → Environments → github-pages**
+allows `main`, then rerun **Workstation handbook** on `main`. Don't recreate a release
+just to refresh the site.
+
+## Release the workstation
+
+[VERSION](VERSION) is the single source of the workstation version. Use stable
+[Semantic Versioning](https://semver.org/) numbers without a `v` in this file.
+Start at `0.1.0`. While the interface is evolving, increment the minor version
+for features or breaking changes and the patch for fixes. From `1.0.0`, increment
+the major version for incompatible changes to commands, JSON results or inventory
+formats, the minor for compatible features and the patch for fixes. The native
+Client and Deployment are versioned separately.
+
+1. Keep changes under `## Unreleased` in [CHANGELOG.md](CHANGELOG.md). For a
+   release, move them into a new `## MAJOR.MINOR.PATCH` section immediately
+   below it, update `VERSION` and review [Client compatibility](docs/book/src/compatibility.md#workstation-and-client-versions).
+   Check the notes with `python3 tools/workstation-release.py "v$(cat VERSION)"`.
+2. Merge the reviewed release changes to `main`. A pull request runs checks only.
+   Confirm the commit and that the release notes are suitable for public distribution.
+3. In **Actions → Workstation release → Run workflow**, select `main` and enter
+   the exact new tag (for example `v0.1.0`). **This publishes immediately after
+   the checks pass.** Do not create the tag or GitHub release separately.
+4. Check [Releases](https://github.com/AHRIORG/ahri-tre-use/releases) and the
+   separate **Workstation handbook** run. Verify the Production title matches
+   the tag. Development can include newer changes than the version it displays.
+
+This publishes a source release only. It does not publish a signed catalogue,
+installer archives or Client binaries. Those require [separate review](docs/release-review.md).
