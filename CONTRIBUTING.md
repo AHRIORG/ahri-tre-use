@@ -40,3 +40,30 @@ For changes to the [maintainer release checks](docs/release-review.md), run
 For [installer and release catalogue](docs/contracts/releases-v1/README.md)
 changes, also run `python3 tests/installer.py` on either supported platform with
 Python 3.9+ and OpenSSL. It signs temporary synthetic fixtures and makes no network requests.
+
+## Publish the handbook on GitHub Pages
+
+Maintainers publish both channels as one site. No `gh-pages` branch or committed
+HTML is needed. Review the handbook for public release before enabling Pages.
+
+1. In [Settings → Pages](https://github.com/AHRIORG/ahri-tre-use/settings/pages),
+   under **Build and deployment**, set **Source** to **GitHub Actions**.
+2. Merge the [Workstation handbook workflow](.github/workflows/documentation.yml)
+   into `main`. Pull requests only run checks. If the workflow is already on
+   `main`, open [Actions → Workstation handbook](https://github.com/AHRIORG/ahri-tre-use/actions/workflows/documentation.yml),
+   choose **Run workflow**, select `main` and click **Run workflow**.
+3. Wait for `check` and `deploy` to pass. Approve the `github-pages` deployment
+   if prompted. Open [Development](https://ahriorg.github.io/ahri-tre-use/dev/book/)
+   and check a chapter and the search box. Each push to `main` refreshes Development.
+4. When ready for production, open [Draft a new release](https://github.com/AHRIORG/ahri-tre-use/releases/new).
+   Choose or create a version tag on the reviewed commit containing the handbook
+   and workflow. Leave **Set as a pre-release** unchecked, mark it as the latest
+   release and click **Publish release**. A tag alone does not publish Production.
+5. Check the new workflow run and open [Production](https://ahriorg.github.io/ahri-tre-use/stable/book/).
+   Before the first release this page links to Development. Afterwards it uses
+   the latest release's handbook, even when `main` changes.
+
+If deployment is blocked, check **Settings → Environments → github-pages**.
+Deployment rules must allow `main` and the release tags you use. Alternatively,
+run the workflow manually on `main` after publishing the release. This also
+refreshes both channels after changing which release is marked latest.

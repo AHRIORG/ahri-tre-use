@@ -1,5 +1,11 @@
 # AHRI-TRE Workstation
 
+[![Handbook: production](https://img.shields.io/badge/handbook-production-555555)](https://ahriorg.github.io/ahri-tre-use/stable/book/)
+[![Handbook: development](https://img.shields.io/badge/handbook-development-007ec6)](https://ahriorg.github.io/ahri-tre-use/dev/book/)
+
+**Production** follows the latest GitHub release. **Development** follows `main`.
+Until the first release, use Development or [read the source](docs/book/src/index.md).
+
 Use these tools to connect to an AHRI Trusted Research Environment (TRE) from
 WSL2 on AMD64 or macOS on Apple Silicon. Check your configuration, verify
 Datastore access, open an interactive shell or run a repeatable workflow.

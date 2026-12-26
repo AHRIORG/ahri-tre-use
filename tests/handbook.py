@@ -4,12 +4,13 @@ from html.parser import HTMLParser
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tempfile
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-BOOK = ROOT / 'docs/book'
+BOOK = Path(os.environ.get('HANDBOOK_SOURCE', ROOT / 'docs/book'))
 SRC = BOOK / 'src'
 # Tripwires for known private material, not a substitute for publication review.
 PRIVATE = re.compile(
@@ -93,4 +94,6 @@ if __name__ == '__main__':
         site = work / 'ahri-tre-use'
         subprocess.run(['mdbook', 'build', BOOK, '--dest-dir', site], check=True)
         check_output(site, chapters)
+        if destination := os.environ.get('HANDBOOK_OUTPUT'):
+            shutil.copytree(site, destination)
         print(f'Checked {len(chapters)} chapters, examples, rendered links and public content.')

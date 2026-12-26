@@ -7,7 +7,15 @@ on:
       - 'scripts/**'
       - 'tests/handbook.py'
       - '.github/workflows/documentation.yml'
+  push:
+    branches: [main]
+  release:
+    types: [published]
   workflow_dispatch:
+
+concurrency:
+  group: handbook-${{ github.event.pull_request.number || 'pages' }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -18,6 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          ref: ${{ github.event_name == 'pull_request' && github.sha || 'main' }}
           persist-credentials: false
       - name: Verify and unpack mdBook 0.5.4
         working-directory: ${{ runner.temp }}
@@ -25,5 +34,60 @@ jobs:
           curl -fsSL --retry 3 -o mdbook.tar.gz https://github.com/rust-lang/mdBook/releases/download/v0.5.4/mdbook-v0.5.4-x86_64-unknown-linux-gnu.tar.gz
           echo '3f28de05dafca9d0f2eab99c662116b0e37b89b1d96a08f8f430b9eeae958cd7  mdbook.tar.gz' | sha256sum --check -
           tar xzf mdbook.tar.gz mdbook
-      - name: Check examples and build a temporary site (no publication)
+      - name: Check the development handbook
+        env:
+          MDBOOK_OUTPUT__HTML__SITE_URL: /ahri-tre-use/dev/book/
+          HANDBOOK_OUTPUT: ${{ runner.temp }}/site/dev/book
         run: PATH="$RUNNER_TEMP:$PATH" python3 tests/handbook.py
+      - name: Find the latest production release
+        if: github.event_name != 'pull_request'
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          release=$(gh api graphql -F owner="$GITHUB_REPOSITORY_OWNER" -F name="${GITHUB_REPOSITORY#*/}" \
+            -f query='query($owner:String!, $name:String!) { repository(owner:$owner, name:$name) { latestRelease { tagName } } }')
+          tag=$(jq -er '.data.repository | objects | .latestRelease.tagName // ""' <<< "$release")
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Check out the released handbook
+        if: steps.latest.outputs.tag != ''
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: refs/tags/${{ steps.latest.outputs.tag }}
+          path: released
+          persist-credentials: false
+      - name: Assemble both channels
+        if: github.event_name != 'pull_request'
+        env:
+          TAG: ${{ steps.latest.outputs.tag }}
+          MDBOOK_OUTPUT__HTML__SITE_URL: /ahri-tre-use/stable/book/
+          HANDBOOK_OUTPUT: ${{ runner.temp }}/site/stable/book
+        run: |
+          cd "$RUNNER_TEMP/site"
+          if [[ -n "$TAG" ]]; then
+            HANDBOOK_SOURCE="$GITHUB_WORKSPACE/released/docs/book" PATH="$RUNNER_TEMP:$PATH" python3 "$GITHUB_WORKSPACE/tests/handbook.py"
+          else
+            mkdir -p stable/book
+            echo '<title>Workstation Handbook</title>No production release yet. <a href="../../dev/book/">Read the development handbook</a>.' > stable/book/index.html
+          fi
+          test -s dev/book/index.html
+          test -s stable/book/index.html
+          echo '<title>Workstation Handbook</title><h1>AHRI-TRE Workstation Handbook</h1><a href="stable/book/">Production</a> | <a href="dev/book/">Development</a>' > index.html
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    needs: check
+    if: github.event_name == 'release' || (github.event_name != 'pull_request' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
