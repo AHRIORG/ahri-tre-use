@@ -13,7 +13,9 @@ A **project workspace** is the folder where you keep the instructions, code and 
 
 ## How the parts fit together
 
-You install the **Client** on your computer. You connect to a **Deployment** — the AHRI-TRE environment that provides access to one or more **Datastores**. You don't install those Datastores on your computer. The same access rules apply whether you work from a terminal or the TRE Browser.
+Most people use **one Deployment**: their institution's official Trusted Research Environment. If you collaborate with another institution, develop or test AHRI-TRE, or have another reason to work across environments, you may have access to more than one Deployment.
+
+You install the **Client** on your computer. It connects you to a Deployment, which provides access to one or more **Datastores**. The same access rules apply whether you work from a terminal or the TRE Browser.
 
 <figure class="workstation-map">
   <div class="workstation-flow">
@@ -21,7 +23,7 @@ You install the **Client** on your computer. You connect to a **Deployment** —
     <div class="workstation-link"><span>Sign in and send requests</span><span aria-hidden="true" class="workstation-arrow"></span><span>Receive authorized results</span></div>
     <div class="workstation-box"><strong>AHRI-TRE Deployment</strong><span>Trusted runtime</span><div class="workstation-stores"><span>Datastore A</span><span>Datastore B</span></div></div>
   </div>
-  <figcaption>One Client can connect to different Deployments. Each Session connects you to one Datastore.</figcaption>
+  <figcaption>One Deployment can serve several Datastores. Each Session connects you to one Datastore.</figcaption>
 </figure>
 
 Your **Deployment inventory** is a private address book on your computer. An entry tells the Client where you intend to connect and which identities to expect. Adding an entry does not create an account or grant access.

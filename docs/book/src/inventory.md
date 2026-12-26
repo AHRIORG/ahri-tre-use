@@ -1,5 +1,7 @@
 # Configure a Deployment
 
+Most people need just **one entry** for their institution's official TRE. Reuse it across projects and Datastores on that Deployment. Add a separate entry only if you need to connect to another Deployment.
+
 Your **Deployment inventory** is a private list of the AHRI-TRE Deployments you have configured on this computer. Only their connection records are stored here. Listing them does not contact a Deployment or prove you have access.
 
 ## Use an existing entry first
