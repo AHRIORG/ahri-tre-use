@@ -74,10 +74,15 @@ Use plain tar with one directory matching the filename without `.tar`; no
 links, devices, sparse members, duplicate files or path traversal. Do not
 reuse a published tag, version or filename for different bytes.
 
-Before signing, follow [release review](../../release-review.md) for both the
-workstation and each Client pair. Retain provenance, redistribution approval
-and the complete file review privately. Public release entries must include
-no credentials, Deployment details or private build paths. Publish the approved
+Before signing, follow [release review](../../release-review.md) for the
+workstation and each included Client pair. Scripts-only `clients: {}` does not
+require or approve a Client. The published snapshot and private verifier
+handoff are alternative maintainer inputs, never catalogue fields. Preflight
+cannot authorize redistribution. Require separate approval of unchanged final
+bytes and anonymous checks of both archives and sidecars before listing a Client.
+Retain provenance, redistribution approval and the complete file review privately.
+Public release entries must include no credentials, Deployment details or
+private build paths. Publish the approved
 assets before advancing the catalogue; update catalogue and signature together.
 If the network serves mismatched revisions, fail closed and retry later.
 
@@ -103,11 +108,15 @@ currently tested only with synthetic inputs.
   overwrite an unrelated launcher. Run `tre-use doctor` after activation.
 - **Client:** the proposed producer-owned `install.sh --role client ABSOLUTE_PREFIX`
   owns registration, any foreground elevation, receipts, idempotent reuse and
-  recovery. Require successful exit and verify `current` against the manifest,
-  version, target, source and executable set. On interruption check the native
+  recovery. Before installer or import verification code runs, check the
+  catalogue-authenticated archive for non-rehearsal Client identity, ABI 2,
+  bootstrap v1, platform libraries, notices, dependency reports and candidate
+  SPDX metadata. After installation require the active files under `current`
+  to match the approved archive. On interruption check the native
   receipt before retrying. The workstation does not repair or roll back native
-  state, replace another installation or edit Deployment settings. Agree the
-  prefix and lifecycle interface with the producer before promotion.
+  state, replace another installation or edit Deployment settings. Retry only
+  the same pending action with the same verified bytes. Escalate conflicts or
+  a withdrawn recovery build; do not edit receipts, locks or activation links.
 
 Run `python3 tests/installer.py` on a Linux development host. It generates an
 expendable RSA key in a temporary directory, signs fixture catalogues and
