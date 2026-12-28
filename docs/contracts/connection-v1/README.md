@@ -1,8 +1,9 @@
 # Deployment connection package v1 — workstation agreement
 
 **Phase 4.2 · Approved workstation design; upstream review pending.**
-No download, trust endpoint or import command exists yet. This is a contract
-for implementers, not installation instructions. Keep using the [current handoff](../../book/src/inventory.md).
+The workstation prototype has **no approved production release key** and
+cannot import live settings. This is a contract for implementers, not
+installation instructions. Keep using the [current handoff](../../book/src/inventory.md).
 
 An admitted person chooses Datastores in the TRE Browser and downloads one
 private file for one [Deployment](../../../GLOSSARY.md). The workstation can
@@ -115,7 +116,36 @@ file. A profile occurs once across all records. The exporter resolves bindings
 from effective configuration, never from the label. Do not infer a key from a
 profile listing or an observed Session.
 
-## 4. Import and refresh (`ahri-tre-use`, future Phase 4.6)
+## 4. Import and refresh (`ahri-tre-use` prototype)
+
+The proposed invocation is `tre-use import NAME FILE --origin HTTPS_ORIGIN` or
+`tre-use refresh NAME FILE`. Use a private terminal. Import takes the known
+Browser origin separately; refresh uses the saved issuer and cannot change
+it. Neither command installs software. They require the authenticated
+[installer](../releases-v1/README.md), the exact separately installed and
+active Client, and Python 3.9+ with `cryptography` and (before 3.11) `tomli`
+available to `python3 -I`. Manual v1 settings require neither import module.
+
+The first prompt authorizes public trust and release requests. Review the
+Runtime, Deployment, signer, bootstrap digest, version and **entire** selection.
+Compare UUIDs for duplicate labels; later use the key and, if necessary, an
+explicit Execution profile. Consent is conditional on a current signed
+catalogue, the authenticated archive's `verify` action, offline C ABI 2
+bootstrap parsing, staged `check` and fresh origin trust. The Client path is
+the verified physical version, not `current`. No automatic migration of v1.
+A matching refresh still verifies, but does not rewrite either file.
+
+The v2 record adds `issuer`, `revision`, `signer`, each Datastore's
+`display_name`, `bindings` (selector digest to UUID) and `revision_bindings`
+(UUID to current-revision record digest). These private conflict checks do
+not authorize removed selections. Keep both files private. Do not edit them
+during use. The installer and inventory locks coordinate these tools, not
+other native callers; stop those first. Unsupported atomic directory exchange
+fails closed. After interruption check `tre-use list` and `tre-use check NAME`
+before retrying. A hard stop can leave private hidden staging files. Delete
+the downloaded file and empty the trash after success.
+
+### Acceptance rules
 
 1. Validate the file and current trust as above before using its settings.
    Check the exact Client version against the independently verified release

@@ -30,8 +30,10 @@ jobs:
       - name: Run offline suites
         run: |
           sudo apt-get update
-          sudo apt-get install -y bubblewrap jq
+          sudo apt-get install -y bubblewrap jq gcc python3-cryptography python3-tomli
           for suite in tests/*.sh; do bash "$suite"; done
+          /usr/bin/python3 -B tests/connection.py
+          /usr/bin/python3 -B tests/import-refresh.py
           python3 tests/installer.py
           python3 tests/client-release.py
           python3 tests/workstation-release.py

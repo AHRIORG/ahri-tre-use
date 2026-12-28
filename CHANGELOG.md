@@ -4,6 +4,10 @@ Versions cover the workstation tools and handbook, not the native Client or Depl
 
 ## Unreleased
 
+- Add a disabled prototype for verified `tre-use import` and `refresh` of
+  signed Deployment settings. Manual inventory entries remain supported.
+  No production release key or Client distribution is enabled.
+
 ## 0.1.0
 
 - Check workstation readiness and Deployment settings offline with `doctor`, `list` and `check`.

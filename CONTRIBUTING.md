@@ -41,6 +41,21 @@ For [installer and release catalogue](docs/contracts/releases-v1/README.md)
 changes, also run `python3 tests/installer.py` on either supported platform with
 Python 3.9+ and OpenSSL. It signs temporary synthetic fixtures and makes no network requests.
 
+For [connection package](docs/contracts/connection-v1/README.md) or inventory
+changes, also run the following with Python 3.9+, `cryptography` (Ed25519),
+`tomli` on Python <3.11, OpenSSL, a C compiler (`cc`) and the shell suite
+prerequisites. The Python packages must be available in isolated mode (`-I`),
+for example in a virtual environment, not only in user site-packages.
+
+```bash
+python3 -B tests/connection.py
+python3 -B tests/import-refresh.py
+```
+
+The CLI tests use a private temporary home and terminal, disposable signing
+keys, simulated HTTPS and a small C stand-in. They do not check real native
+bootstrap acceptance, registration or an actual site. Never use a real download.
+
 ## Publish the handbook on GitHub Pages
 
 Maintainers publish both channels as one site. No `gh-pages` branch or committed
