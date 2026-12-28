@@ -1,6 +1,7 @@
 """Preview or install one verified workstation release. Run with python3 -I."""
 
 import argparse
+from contextlib import contextmanager
 import fcntl
 import hashlib
 import json
@@ -9,6 +10,7 @@ from pathlib import Path
 import platform
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tarfile
@@ -28,7 +30,7 @@ scripts/check-connection.sh scripts/check-datastores.sh scripts/check-session.sh
 scripts/list-datasets.sh scripts/server-status.sh scripts/lib/bound-bin/ahri-tre
 scripts/lib/check.sh scripts/lib/client-idle.sh scripts/lib/client.sh scripts/lib/doctor.sh
 scripts/lib/qualify.sh scripts/lib/run.sh scripts/lib/shell.rc scripts/lib/shell.sh
-scripts/lib/status.sh'''.split())
+scripts/lib/status.sh scripts/lib/connection.py scripts/lib/handoff.py scripts/lib/native.py'''.split())
 
 
 def require(condition, message):
@@ -166,6 +168,10 @@ def launcher(sha):
 
 def activate_tools(stage, tree, files, home, base, sha):
     require(files == TOOLS and os.access(tree / 'scripts/tre-use', os.X_OK), 'Unexpected workstation archive.')
+    # Keep the independently authenticated bootstrap with this immutable toolset.
+    # Never take an installer or catalogue verification key from the Deployment.
+    (tree / 'install.py').write_bytes(Path(__file__).read_bytes())
+    files = files | {'install.py'}
     bindir = home / '.local/bin'
     require(not bindir.is_symlink(), 'Refusing a linked local bin directory.')
     bindir.mkdir(exist_ok=True)
@@ -205,7 +211,7 @@ def check_client(root, version, revision, target):
             'Expected only the Client and daemon executables.')
 
 
-def apply(stage, base, home, selected, target, version, expires):
+def verified_asset(stage, selected, expires):
     tag, name, asset, revision = selected
     archive = stage / 'asset.tar'
     fetch(f'{DOWNLOAD}/{tag}/{name}.tar', archive, asset['size'])
@@ -214,6 +220,12 @@ def apply(stage, base, home, selected, target, version, expires):
     tree = stage / name
     files = unpack(archive, tree)
     require(time.time() < expires, 'Catalogue expired during download. Retry.')
+    return tree, files
+
+
+def apply(stage, base, home, selected, target, version, expires):
+    _, _, asset, revision = selected
+    tree, files = verified_asset(stage, selected, expires)
     if version is None:
         activate_tools(stage, tree, files, home, base, asset['sha256'])
         return
@@ -228,10 +240,40 @@ def apply(stage, base, home, selected, target, version, expires):
     print(f'Client {version} installed. Run tre-use doctor --client-root "{prefix}/current".')
 
 
+def private_file(info):
+    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and info.st_uid == os.getuid()
+            and not info.st_mode & 0o077, 'Expected a private, unlinked installer file.')
+
+
+@contextmanager
+def installer_lock(base, *, create=False):
+    flags = os.O_WRONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+    fd = os.open(base / 'lock', flags | (os.O_CREAT if create else 0), 0o600)
+    try:
+        private_file(os.fstat(fd))
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        yield
+    finally:
+        os.close(fd)
+
+
 def guard_sequence(state, stamp):
-    if state.exists():
+    if state.exists() or state.is_symlink():
+        private_file(state.lstat())
         previous = json.loads(state.read_bytes())
+        require(isinstance(previous, list) and len(previous) == 2 and type(previous[0]) is int
+                and previous[0] > 0, 'Invalid catalogue history.')
+        hex_id(previous[1], 64)
         require(stamp[0] > previous[0] or stamp == previous, 'Old or conflicting catalogue refused.')
+
+
+def record_sequence(stage, state, stamp):
+    guard_sequence(state, stamp)
+    with (stage / 'stamp').open('x') as out:
+        json.dump(stamp, out)
+        out.flush()
+        os.fsync(out.fileno())
+    (stage / 'stamp').replace(state)
 
 
 def run(args):
@@ -255,13 +297,10 @@ def run(args):
     base.mkdir(parents=True, exist_ok=True)
     require(base.stat().st_uid == os.getuid() and not base.stat().st_mode & 0o077,
             'Installer storage must be private to your user.')
-    with (base / 'lock').open('a') as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        guard_sequence(state, stamp)
+    with installer_lock(base, create=True):
         with tempfile.TemporaryDirectory(dir=base) as temp:
             stage = Path(temp)
-            (stage / 'stamp').write_text(json.dumps(stamp))
-            (stage / 'stamp').replace(state)
+            record_sequence(stage, state, stamp)
             # Persist an observed withdrawal even when the requested version is absent.
             selected = select(doc, target, args.client)
             print(f'Installing {selected[1]}', flush=True)

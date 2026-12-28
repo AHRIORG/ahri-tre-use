@@ -97,7 +97,9 @@ currently tested only with synthetic inputs.
 - **Scripts:** stage under `~/.local/share/ahri-tre-use/installer`, use a
   digest-named tree and atomically replace only the managed `~/.local/bin/tre-use`
   launcher. The launcher invokes the real script by path so relative helpers
-  still work. Old releases stay on disk. Retry an interrupted download; never
+  still work. The archive contains the reviewed scripts, not `install.py`;
+  the installer copies its own authenticated bytes into that tool tree for
+  later catalogue checks. Old releases stay on disk. Retry an interrupted download; never
   overwrite an unrelated launcher. Run `tre-use doctor` after activation.
 - **Client:** the proposed producer-owned `install.sh --role client ABSOLUTE_PREFIX`
   owns registration, any foreground elevation, receipts, idempotent reuse and

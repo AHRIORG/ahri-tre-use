@@ -26,7 +26,7 @@ def description(path):
     return {'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'size': path.stat().st_size}
 
 
-class Install(unittest.TestCase):
+class ReleaseFixture(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.private = tempfile.TemporaryDirectory()
@@ -38,7 +38,7 @@ class Install(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.stage = Path(temp.name)
+        self.stage = Path(temp.name).resolve()
         self.home = self.stage / 'test home'
         self.home.mkdir()
         self.command = self.home / '.local/bin/tre-use'
@@ -67,12 +67,13 @@ cp -- "${3##*/}" "$2"
         self.tools = self.stage / f"ahri-tre-use-{tools['revision']}.tar"
         with tarfile.open(self.tools, 'w') as tar:
             for name in ['LICENSE', 'VERSION', 'scripts']:
-                tar.add(ROOT / name, arcname=f'{self.tools.stem}/{name}')
+                tar.add(ROOT / name, arcname=f'{self.tools.stem}/{name}',
+                        filter=lambda entry: None if '__pycache__' in entry.name else entry)
         tools['asset'] = description(self.tools)
         self.native(LINUX)
         self.native(MAC)
 
-    def native(self, target, *, worker=False, escape=False, symlink=False, fail=False, version='1.2.3'):
+    def native(self, target, *, extra=None, worker=False, escape=False, symlink=False, fail=False, version='1.2.3'):
         path = self.stage / f'ahri-tre-1.2.3-{target}.tar'
         manifest = dict(schema_version='ahri-tre.package.v1', package_name='ahri-tre',
                         workspace_version=version, source_revision=self.client['revision'],
@@ -90,6 +91,8 @@ cp -R bin share "$3/current/"
                  'share/ahri-tre/licenses/LICENSE': 'synthetic notice',
                  'share/ahri-tre/sbom.spdx.json': '{}',
                  'install.sh': 'exit 19' if fail else installer}
+        if extra:
+            files.update(extra)
         if worker:
             files['bin/ahri-tre-query-worker'] = 'private'
         if escape:
@@ -97,9 +100,11 @@ cp -R bin share "$3/current/"
         with tarfile.open(path, 'w') as tar:
             for name, content in files.items():
                 item = tarfile.TarInfo(path.stem + '/' + name)
+                if isinstance(content, str):
+                    content = content.encode()
                 item.size = len(content)
                 item.mode = 0o755
-                tar.addfile(item, io.BytesIO(content.encode()))
+                tar.addfile(item, io.BytesIO(content))
             if symlink:
                 link = tarfile.TarInfo(path.stem + '/link')
                 link.type = tarfile.SYMTYPE
@@ -122,6 +127,8 @@ cp -R bin share "$3/current/"
             self.assertIn(error, result.stderr)
         return result.stdout
 
+
+class Install(ReleaseFixture):
     def test_unconfigured_installer(self):
         self.script.write_text(INSTALLER)
         self.cli('--check')
@@ -143,6 +150,17 @@ cp -R bin share "$3/current/"
         self.tools.write_bytes(b'X' * self.tools.stat().st_size)
         self.cli('--apply', error='SHA-256 mismatch')
         self.assertEqual(previous, self.command.read_bytes())
+
+    def test_linked_installer_state(self):
+        self.cli('--apply')
+        base = self.home / '.local/share/ahri-tre-use/installer'
+        for name in ['lock', 'catalogue.json']:
+            path = base / name
+            original = path.rename(self.stage / name)
+            path.symlink_to(original)
+            self.cli('--apply', error='unlinked' if name != 'lock' else 'Installation stopped')
+            path.unlink()
+            original.rename(path)
 
     def test_unmanaged_launcher(self):
         self.command.parent.mkdir(parents=True)

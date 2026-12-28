@@ -31,6 +31,11 @@ jq 'del(.client,.datastores)' examples/deployment.example.json >"$config"
 check --format json | jq -e '.ok and .data.name=="trial" and .data.client==null and .data.server=="ssh_available"' >/dev/null
 [[ ! -e $HOME/contacted && $(check) == *trial*SSH* ]]
 
+# Manual entries do not depend on the optional Python import environment.
+ln -s /usr/bin/false "$work/tools/python3"
+check --format json | jq -e '.ok' >/dev/null
+rm "$work/tools/python3"
+
 # Client-only: the hash and canonical top-level identity must agree before execution.
 package="$work/PRIVATE Client"
 bootstrap="$entry/client.toml"

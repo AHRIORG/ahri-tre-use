@@ -2,6 +2,8 @@
 set -euo pipefail
 usage() {
   echo 'Usage: tre-use --version
+       tre-use import DEPLOYMENT FILE --origin HTTPS_ORIGIN
+       tre-use refresh DEPLOYMENT FILE
        tre-use doctor [--client-root DIR] [--show-paths] [--format text|json]
        tre-use list [--format text|json]
        tre-use check DEPLOYMENT [--format text|json]
@@ -24,6 +26,14 @@ case ${1:-} in
     version=$(<"$scripts/../VERSION")
     printf 'tre-use %s\n' "$version"
     exit 0 ;;
+  import|refresh)
+    [[ ${2:-} =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ && -n ${3:-} ]] || usage
+    if [[ $operation == import ]]; then
+      [[ $# == 5 && $4 == --origin && -n $5 ]] || usage
+    else
+      [[ $# == 3 ]] || usage
+    fi
+    exec python3 -IB "$scripts/lib/connection.py" "$@" ;;
   doctor)
     shift
     client_root=''
@@ -75,6 +85,23 @@ elif [[ $# != 0 ]]; then
   format=$2
 fi
 root="${HOME:?}/.config/ahri-tre-use/deployments"
+# Retain the shared directory lock through check and the whole Client workflow.
+# A concurrent refresh must not change the bootstrap between check and use.
+# Manual installations have no installer lock and cannot import or refresh.
+shared_lock() {
+  if command -v flock >/dev/null; then
+    flock -sn 9
+  else
+    python3 -I -c 'import fcntl; fcntl.flock(9, fcntl.LOCK_SH | fcntl.LOCK_NB)'
+  fi
+}
+if [[ -n $selected && -d $root && ! -L $root && -f $HOME/.local/share/ahri-tre-use/installer/lock ]]; then
+  exec 9<"$root"
+  shared_lock 2>/dev/null || {
+    echo 'Inventory busy or locking unavailable.' >&2
+    exit 1
+  }
+fi
 entries() {
   local dir name record requested=$selected
   if [[ -L $root || ( -e $root && ( ! -d $root || ! -r $root || ! -x $root ) ) ]]; then
