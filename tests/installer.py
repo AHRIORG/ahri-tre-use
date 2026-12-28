@@ -22,6 +22,15 @@ LINUX = 'x86_64-unknown-linux-gnu'
 MAC = 'aarch64-apple-darwin'
 HOST_TARGET = MAC if platform.system() == 'Darwin' else LINUX
 INSTALLER = (ROOT / 'install.py').read_text()
+PINNED_KEY = runpy.run_path(str(ROOT / 'install.py'))['RELEASE_KEY']
+
+
+def installer_with_key(key):
+    # Only rewrite the disposable fixture; the product has no key override.
+    declaration = 'RELEASE_KEY = b"""' + PINNED_KEY.decode('ascii') + '"""'
+    if INSTALLER.count(declaration) != 1:
+        raise AssertionError('Expected exactly one embedded release key')
+    return INSTALLER.replace(declaration, f'RELEASE_KEY = {key!r}')
 
 
 def description(path):
@@ -97,8 +106,7 @@ class ReleaseFixture(unittest.TestCase):
             if tool:
                 (self.stage / name).symlink_to(tool)
         self.script = self.stage / 'installer.py'
-        # Inject only into the disposable copy. No test key or override in the product.
-        self.script.write_text(INSTALLER.replace('RELEASE_KEY = None', f'RELEASE_KEY = {self.public!r}'))
+        self.script.write_text(installer_with_key(self.public))
         curl = self.stage / 'curl'
         curl.write_text('''#!/bin/bash
 set -eu
@@ -173,8 +181,25 @@ ln -s "$root" "$3/current"
 
 
 class Install(ReleaseFixture):
-    def test_unconfigured_installer(self):
+    def test_pinned_public_key(self):
+        der = subprocess.check_output(['openssl', 'pkey', '-pubin', '-outform', 'DER'], input=PINNED_KEY)
+        self.assertEqual(hashlib.sha256(der).hexdigest(),
+                         'edcb5bc949308d59f7ab5d133fc3d659c41ca04f1d7588a28d96b511b5d823be')
+        self.assertEqual(subprocess.check_output(['openssl', 'pkey', '-pubin', '-inform', 'DER'], input=der),
+                         PINNED_KEY)
+
+    def test_pinned_installer_rejects_fixture_signer(self):
         self.script.write_text(INSTALLER)
+        self.cli('--check', sign=False)
+        self.assertFalse((self.stage / 'requests').exists())
+        self.cli(error='signature verification failed')
+        self.cli('--apply', '--client', '1.2.3', error='signature verification failed')
+        self.assertEqual(list(self.home.iterdir()), [])
+        names = [url.rsplit('/', 1)[-1] for url in (self.stage / 'requests').read_text().splitlines()]
+        self.assertEqual(names, ['catalogue-v1.json', 'catalogue-v1.json.sig'] * 2)
+
+    def test_unconfigured_installer(self):
+        self.script.write_text(installer_with_key(None))
         self.cli('--check')
         self.cli('--apply', error='No production release key')
         self.assertFalse((self.stage / 'requests').exists())

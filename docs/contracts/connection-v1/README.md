@@ -1,8 +1,8 @@
 # Deployment connection package v1 — workstation agreement
 
 **Phase 4.2 · Approved workstation design; upstream review pending.**
-The workstation prototype has **no approved production release key** and
-cannot import live settings. This is a contract for implementers, not
+The installer pins a catalogue verification key. That key does not authorize
+live imports, a Client or a Deployment. This is a contract for implementers, not
 installation instructions. Keep using the [current handoff](../../book/src/inventory.md).
 
 An admitted person chooses Datastores in the TRE Browser and downloads one

@@ -1,7 +1,8 @@
 # Public release catalogue v1
 
 **Proposed distribution contract, not a live release channel.** The
-[installer prototype](../../../install.py) has no production key. The
+[installer prototype](../../../install.py) pins the catalogue verification
+public key. The pin alone does not approve a catalogue, Client or connection. The
 [example](catalogue.example.json) is synthetic, expired and deliberately unsigned.
 Do not publish it or use it as an allowlist.
 
@@ -15,8 +16,9 @@ account. Selecting a Client is a separate operation requiring explicit consent.
 
 ## Bootstrap and trust
 
-1. Release owners review the exact `install.py` bytes and embed a dedicated
-   RSA-3072 public key (PEM SubjectPublicKeyInfo). Protect the signing key
+1. Release owners review the exact `install.py` bytes and independently
+   confirm its dedicated RSA-3072 public key (PEM SubjectPublicKeyInfo).
+   Protect the signing key
    outside the public workflow. Never reuse a Deployment, TLS or connection
    package key. Never take a verification key from an asset or CLI argument.
 2. Publish an immutable installer URL and supply its SHA-256 through an
@@ -112,8 +114,9 @@ check. This checks command availability, not Client registration or isolation.
 The prototype requires Python 3.9+, curl, OpenSSL and the normal workstation
 prerequisites. It does not install system dependencies or run `sudo`.
 
-Once a release key and catalogue are approved, `python3 -I install.py` will
-preview the scripts; `--client VERSION` selects only the exact native Client.
+Unlike `--check`, preview and apply request a catalogue and fail closed
+without a valid signature. After bootstrap and catalogue approval,
+`python3 -I install.py` previews the scripts; `--client VERSION` selects only the exact native Client.
 `--apply` explicitly authorizes that operation using the current catalogue.
 Preview is not a reservation: the catalogue is fetched again. These paths are
 currently tested only with synthetic inputs.
