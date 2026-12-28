@@ -6,9 +6,10 @@ Versions cover the workstation tools and handbook, not the native Client or Depl
 
 - Allow independent Linux and Apple Silicon Client review and approval in the
   prototype catalogue. An absent platform is not approved.
-- Add a disabled prototype for verified `tre-use import` and `refresh` of
+- Add a prototype for verified `tre-use import` and `refresh` of
   signed Deployment settings. Manual inventory entries remain supported.
-  No production release key or Client distribution is enabled.
+- Pin the catalogue verification public key in the installer. This does not
+  publish a catalogue, release a Client or approve any Deployment connection.
 
 ## 0.1.0
 

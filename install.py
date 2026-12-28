@@ -17,9 +17,20 @@ import tarfile
 import tempfile
 import time
 
-# Populated only when a release owner approves a pinned bootstrap. No key from
-# the network, command line, Deployment or environment may replace this anchor.
-RELEASE_KEY = None
+# Dedicated catalogue verification key. Never accept a replacement from a
+# download, Deployment, command line or environment variable.
+RELEASE_KEY = b"""-----BEGIN PUBLIC KEY-----
+MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAs6DjLjGkmCqxGdWt5AvN
+MuVlQZlPGiLWH/w2OGbh97Dg+oRZB+ZyhHYcbxlwft0FJspKUlZxvc9S1oZ2TxQq
+4bQl1rxV9Hi1aOe5RC84tffogxyPKmgGoW2yG+b55EEZ84PEI7sw7bUz8dVazqDt
+NeRpfeS/FbInX/hY1pMBM3jssj9H0FfweTa0WzhUvIoo3FzQw0qlbOvlaPDOG24f
+tRoZtPCGDRZQM8peC1lgpwrvGkGkaaxU+WPJiaAvarVRqclyEe76BJX3T3KSI0NO
+jE6O/esXwNlsEl5JkpHwppeFGnJ4L2yREge0yCEv7RDyRI61minQg8EGBeiVhj93
+hgL6MQLWH2J2dIeV5qnqbGSdvgXcSTN811tkv47xuSMb7KCpt8f/Xbtr/XHFDFT0
+V9IigPgr3KnlI0M4oPgYPlPfoWwLCwfwfo2srcFpgWR53bea5tjq/DJxuTKe8gno
+jVI1w3XLmfUsG62sJD7TxE0Osp2vLcKSDoeRBSsDNEN9AgMBAAE=
+-----END PUBLIC KEY-----
+"""
 CATALOGUE = 'https://raw.githubusercontent.com/AHRIORG/ahri-tre-use/main/releases/catalogue-v1.json'
 DOWNLOAD = 'https://github.com/AHRIORG/ahri-tre-use/releases/download'
 TARGETS = {('Linux', 'x86_64'): 'x86_64-unknown-linux-gnu',

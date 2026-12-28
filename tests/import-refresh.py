@@ -16,7 +16,7 @@ import unittest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from installer import HOST_TARGET, MAC, ROOT, SHARE, ReleaseFixture
+from installer import HOST_TARGET, INSTALLER, MAC, ROOT, SHARE, ReleaseFixture, installer_with_key
 
 ISSUER = 'https://browser.example.test'
 DEPLOYMENT = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
@@ -195,13 +195,31 @@ class Connection(ReleaseFixture):
         self.assertEqual(before, self.snapshot())
         self.assertEqual(list(self.entry.parent.iterdir()), [self.entry])
 
-    def test_no_release_key_or_expired_review(self):
+    def test_no_release_key(self):
         requests = (self.stage / 'requests').read_bytes()
-        launcher = self.command
-        self.command = ROOT / 'scripts/tre-use'
+        next(self.base.glob('tools-*/install.py')).write_text(installer_with_key(None))
         self.assertIn('No production catalogue key', self.invoke('import', ok=False))
         self.assertFalse((self.stage / 'reads').exists())
-        self.command = launcher
+        self.assertEqual((self.stage / 'requests').read_bytes(), requests)
+        self.assertFalse(self.entry.exists())
+
+    def test_pinned_installer_rejects_fixture_signer(self):
+        next(self.base.glob('tools-*/install.py')).write_text(INSTALLER)
+        state = self.base / 'catalogue.json'
+        before = state.read_bytes()
+        self.doc['sequence'] += 1
+        self.sign()
+        requests = self.stage / 'requests'
+        downloads = requests.read_text().count('/client-v')
+        self.invoke('import', ok=False)
+        self.assertTrue(requests.read_text().endswith('catalogue-v1.json.sig\n'))
+        self.assertEqual(requests.read_text().count('/client-v'), downloads)
+        self.assertEqual(state.read_bytes(), before)
+        self.assertFalse((self.home / 'verified').exists())
+        self.assertFalse(self.entry.exists())
+
+    def test_expired_review(self):
+        requests = (self.stage / 'requests').read_bytes()
         output = self.invoke('import', review=(self.stage / 'later').touch, ok=False)
         self.assertIn('Download expired', output)
         self.assertFalse(self.entry.exists())

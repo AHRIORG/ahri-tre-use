@@ -177,9 +177,9 @@ proposed signed metadata, immutable asset names and withdrawal rules.
   silently elevate privileges or change host security settings. The prototype
   currently reports missing tools; it does not install them.
 - Keep the release signing key in institutional custody, outside the public
-  repository and ordinary CI. A named custodian and recovery procedure still
-  need to be established.
+  repository and ordinary CI. Confirm the named custodian, recovery procedure
+  and independently authenticated public-key fingerprint before release.
 - Start with a workstation-only release (`clients: {}`) after verifying bootstrap
   trust, signing arrangements and platform readiness. No native artefact or
   Deployment settings belong in it. Add Client versions only after the separate
-  checks above. These decisions do not enable the production key or publish assets.
+  checks above. The embedded public key does not publish or approve assets.
