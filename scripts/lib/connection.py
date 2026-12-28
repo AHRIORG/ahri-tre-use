@@ -150,7 +150,8 @@ def verify_client(base, target, version, client, path, encoded):
         stage = Path(tmp)
         doc, stamp = install.catalogue(stage)
         install.record_sequence(stage, base / 'catalogue.json', stamp)
-        check(version in doc['clients'], 'Required Client unavailable or withdrawn. No substitution.')
+        check(version in doc['clients'] and target in doc['clients'][version]['targets'],
+              'Required Client unavailable or withdrawn for this platform. No substitution.')
         selected = install.select(doc, target, version)
         tree, _ = install.verified_asset(stage, selected, doc['expires'])
         expected = install.check_candidate(tree, version, selected[3], target)

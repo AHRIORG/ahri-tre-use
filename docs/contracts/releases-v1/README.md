@@ -46,15 +46,18 @@ UTF-8, one JSON object, no unknown or duplicate keys. See the
 | `issued`, `expires` | Integer Unix seconds, `issued <= now < expires`, lifetime at most seven days |
 | `workstation` | Reviewed public Git `revision` and one `asset` for both systems |
 | `clients` | Object keyed by exact numeric `MAJOR.MINOR.PATCH`, no `v` prefix. Empty is valid for scripts-only distribution. |
-| Each Client | Reviewed producer `revision` and `targets` mapping **both** `x86_64-unknown-linux-gnu` and `aarch64-apple-darwin` to assets |
+| Each Client | One immutable producer `revision` for the version, `targets`, and optionally `tag_layout` |
+| `targets` | Nonempty object mapping `x86_64-unknown-linux-gnu`, `aarch64-apple-darwin` or both to assets. No other keys. |
+| `tag_layout` | Omit for a shared version tag (as in the example). The only explicit value is `"per-target"` for independent tags. |
 | Each `revision` | 40 lowercase hex characters, identifying the full source commit |
 | Each asset | `size` in bytes (positive integer, at most 1 GiB), `sha256` (64 lowercase hex characters) |
 
 For every `--apply`, under an exclusive per-user lock, retain the highest
 verified sequence and SHA-256 of its document, even if selection or download
 then fails. Refuse a lower sequence or different bytes at the same sequence.
-Preview checks saved state without advancing it. Removing a version from the
-next catalogue withdraws it for new installation. **This is not immediate
+Preview checks saved state without advancing it. Only a listed target is
+approved. To withdraw one platform, omit its target in a higher sequence;
+remove the version when no targets remain. **This is not immediate
 revocation:** a first-use or previously offline machine may see an older signed
 catalogue until it expires. A withdrawal does not uninstall software or change
 live access. Preserve sequence history across renewals and key rotations.
@@ -66,7 +69,23 @@ Construct paths only under `https://github.com/AHRIORG/ahri-tre-use/releases/dow
 | Role | Relative path |
 | --- | --- |
 | Scripts | `workstation-REVISION/ahri-tre-use-REVISION.tar` |
-| Client | `client-vVERSION/ahri-tre-VERSION-TARGET.tar` |
+| Client, shared tag | `client-vVERSION/ahri-tre-VERSION-TARGET.tar` |
+| Client, `"tag_layout": "per-target"` | `client-vVERSION-TARGET/ahri-tre-VERSION-TARGET.tar` |
+
+For independent publication, choose `per-target` from the first approval.
+Publish each tar and its `.sha256` together under its own immutable tag. Add
+another approved target at a higher sequence without moving the first. Never
+infer the layout from the target count or probe a second URL. A shared tag
+must already contain every asset to be listed from it. Do not append to it.
+
+Before signing, compare with the full release history, including withdrawals.
+Keep the same source revision and layout per version and identical bytes per
+version and target. For a different revision, layout or replacement build,
+use a new version. The installer checks the current signed document and
+sequence, not the publisher's history. Existing paired entries remain valid.
+Older paired-only installers reject a catalogue containing a subset or the new
+field, even for scripts. Distribute the independently authenticated updated
+bootstrap before using those features.
 
 Never choose `latest`, a nearby version, an administration bundle or a
 cross-platform fallback. Verify size and SHA-256 before unpacking anything.
@@ -75,11 +94,11 @@ links, devices, sparse members, duplicate files or path traversal. Do not
 reuse a published tag, version or filename for different bytes.
 
 Before signing, follow [release review](../../release-review.md) for the
-workstation and each included Client pair. Scripts-only `clients: {}` does not
+workstation and each included Client target. Scripts-only `clients: {}` does not
 require or approve a Client. The published snapshot and private verifier
 handoff are alternative maintainer inputs, never catalogue fields. Preflight
 cannot authorize redistribution. Require separate approval of unchanged final
-bytes and anonymous checks of both archives and sidecars before listing a Client.
+bytes and anonymous checks of each archive and sidecar before listing its target.
 Retain provenance, redistribution approval and the complete file review privately.
 Public release entries must include no credentials, Deployment details or
 private build paths. Publish the approved

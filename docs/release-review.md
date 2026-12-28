@@ -34,17 +34,19 @@ staging area.
 
 The source release workflow does not publish these installer assets. A first
 scripts-only catalogue (`clients: {}`) needs its own approved bootstrap, key
-custody, installer digest and unchanged script asset. It needs no Client pair
+custody, installer digest and unchanged script asset. It needs no Client
 and approves no Client or Deployment.
 
 ## Native Client candidates
 
 Use the [offline preflight](../tools/review-client-release.py) from a trusted
 checkout with its reviewed `install.py`, Python 3.9+ and a private, exclusive
-staging directory. It reads both archives without extracting or running them.
+staging directory. It reads archives without extracting or running them.
 Choose **one** input below; never convert a workflow build into a fictitious
-release snapshot. A failure blocks both platforms. A pass is not provenance,
-a licence decision, or authority to publish or sign.
+release snapshot. By default both targets must pass together. To review only
+one, add `--target x86_64-unknown-linux-gnu` or `--target aarch64-apple-darwin`
+to the reviewer command. A pass covers only the requested scope. It is not
+provenance, a licence decision, or authority to publish or sign.
 
 ### Private post-attestation handoff
 
@@ -57,10 +59,9 @@ Do not compute the expected digest from the copy under review. Stop on any
 missing, stale or unconfirmed input. Keep the report, invocation and evidence
 private; don't put them in public jobs, issues, logs or release assets.
 
-Keep the report outside the staging directory. Preserve the two producer
-folders `workstation-x86_64-unknown-linux-gnu` and
-`workstation-aarch64-apple-darwin` with exactly the matching
-`ahri-tre-VERSION-TARGET.tar` and `.tar.sha256` in each. No `source.json`.
+Keep the report outside the staging directory. Preserve exactly one producer
+folder `workstation-TARGET` per requested target, each with only its matching
+`ahri-tre-VERSION-TARGET.tar` and `.tar.sha256`. No `source.json`.
 Use a private terminal without tracing; the variables below are placeholders
 for those independently reviewed inputs, not values to source from a file.
 
@@ -71,9 +72,12 @@ python3 -I tools/review-client-release.py "$stage" "$version" "$revision" \
 ```
 
 The reviewer checks the raw report (at most 64 KiB) before parsing, requires
-`promotion_authorized: false`, and matches the four exact names, sizes and
-hashes. It does not contact the producer or verify attestations itself. Never
-retry a failed handoff as a published snapshot.
+`promotion_authorized: false`, and matches exact names, sizes and hashes.
+With `--target`, require a separately authenticated report with the same fields
+and exactly two assets from one verified invocation. Never trim a paired report.
+The default requires four assets from one invocation, not two combined reports.
+The reviewer does not contact the producer or verify attestations itself.
+Never retry a failed handoff as a published snapshot.
 
 ### Published stable producer snapshot
 
@@ -103,11 +107,15 @@ done
 python3 -I tools/review-client-release.py "$stage" "$version" "$revision"
 ```
 
+For a single target, restrict the download loop to that target and pass the
+same `--target` to the reviewer. The producer snapshot still identifies the
+exact stable `vVERSION` release, not a workstation distribution tag.
+
 ### Common checks
 
 Check each sidecar against its own authenticated identity and require the
 lowercase tar digest, two spaces, exact tar basename and LF. The preflight
-checks both candidate manifests, Client-only roles, ABI and bootstrap versions,
+checks each selected candidate manifest, Client-only roles, ABI and bootstrap versions,
 platform libraries, dependency reports, notices and candidate SPDX identity.
 It rejects rehearsal packages even when the build profile is `release`. Retain
 the full producer audit separately; these checks do not establish licence
@@ -131,25 +139,32 @@ procedures with the approved distribution channel.
    explicit redistribution approval for each component and preserve notices.
 2. Verify build provenance independently. Two checksums from one GitHub release
    detect changed bytes against a captured snapshot; they do not prove who built
-   them. Record the exact source revision, targets, sizes and digests for all four
-   files. Bind them privately to the release and asset IDs or authenticated
+   them. Record the exact source revision, target, sizes and digests for each
+   archive and sidecar. Bind them privately to the release and asset IDs or authenticated
    report digest and invocation, verification evidence and named approvals.
    Recheck these identities before promotion. Any changed bytes, including
    platform signing changes, require fresh audit, provenance and acceptance.
-3. Require native acceptance on both WSL2 AMD64 and Apple Silicon, including
-   registration and recovery. Require Apple Developer ID signing, notarisation
-   and Gatekeeper checks on the final build. **Stop** without both results,
-   current provenance and a recorded redistribution and disclosure decision
-   for every shipped file. Obtain separate explicit release-owner approval
-   before promotion. A successful technical review cannot stand in for it.
-4. Only after approval, publish the unchanged pair and both sidecars under
-   `client-vVERSION`. Verify anonymous retrieval against the four reviewed
-   identities. Only then may the institutional custodian sign a higher-sequence
-   catalogue binding the exact producer revision and both tar sizes and digests.
-   No private evidence or sidecar fields belong in the catalogue. Never replace
-   bytes in place. Withdraw with a higher sequence omitting the version; test
-   changed bytes, missing target, rollback and withdrawal refusals. Deployment
-   trust, Client pins and connection export are separate decisions.
+3. For each target, require native acceptance including registration and
+   recovery on WSL2 AMD64 for Linux or Apple Silicon for macOS. For macOS also
+   require Apple Developer ID signing, notarisation and Gatekeeper checks on
+   the final build. **Stop** for any target without its results, current
+   provenance and recorded redistribution and disclosure decisions for every
+   shipped file. Obtain separate explicit release-owner approval before
+   promotion. A successful technical review cannot stand in for it.
+4. For independent releases, publish each approved unchanged archive and
+   sidecar under `client-vVERSION-TARGET`. Keep shared `client-vVERSION` for
+   releases published together. Never amend an immutable release. Do not mark
+   Client releases as GitHub's Latest: the handbook workflow expects the latest
+   release to be a workstation `vVERSION` tag. Verify anonymous retrieval of
+   every listed archive and sidecar against the reviewed identities. Only then
+   may the institutional custodian sign a higher-sequence catalogue with the
+   exact producer revision and approved targets' tar sizes and digests. Keep
+   the version's revision and tag layout fixed. No private evidence or sidecar
+   fields belong in the catalogue.
+   Withdraw a target by omission at a higher sequence; omit the version if
+   none remain. Test changed bytes, missing target, rollback and withdrawal
+   refusals. Deployment trust, Client pins and connection export are separate
+   decisions.
 
 See the [release catalogue contract](contracts/releases-v1/README.md) for the
 proposed signed metadata, immutable asset names and withdrawal rules.

@@ -111,10 +111,16 @@ def catalogue(stage):
     require(isinstance(doc['clients'], dict), 'Invalid Client list.')
     for version, client in doc['clients'].items():
         require(re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version), 'Invalid stable Client version.')
-        fields(client, 'revision targets')
+        if isinstance(client, dict) and 'tag_layout' in client:
+            fields(client, 'revision targets tag_layout')
+            require(client['tag_layout'] == 'per-target', 'Unknown Client tag layout.')
+        else:
+            fields(client, 'revision targets')
         hex_id(client['revision'], 40)
-        fields(client['targets'], ' '.join(TARGETS.values()))
-        for asset in client['targets'].values():
+        targets = client['targets']
+        require(isinstance(targets, dict) and targets and set(targets) <= set(TARGETS.values()),
+                'Invalid Client targets.')
+        for asset in targets.values():
             check_asset(asset)
     return doc, [doc['sequence'], hashlib.sha256(raw).hexdigest()]
 
@@ -126,7 +132,12 @@ def select(doc, target, version):
         return f'workstation-{revision}', f'ahri-tre-use-{revision}', tools['asset'], revision
     require(version in doc['clients'], 'Client version unavailable or withdrawn. No substitution.')
     client = doc['clients'][version]
-    return f'client-v{version}', f'ahri-tre-{version}-{target}', client['targets'][target], client['revision']
+    require(target in client['targets'], 'Client target unavailable or withdrawn. No substitution.')
+    # Keep the signed layout stable as platforms are added or withdrawn.
+    tag = f'client-v{version}'
+    if client.get('tag_layout') == 'per-target':
+        tag += '-' + target
+    return tag, f'ahri-tre-{version}-{target}', client['targets'][target], client['revision']
 
 
 def stream_digest(stream):
