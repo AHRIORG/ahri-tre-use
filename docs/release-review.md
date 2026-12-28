@@ -32,7 +32,50 @@ unpacked copy with an empty home. Preserve [attribution](../README.md#licence-an
 in the release notes. Never publish a workstation directory or a wildcard of the
 staging area.
 
+The source release workflow does not publish these installer assets. A first
+scripts-only catalogue (`clients: {}`) needs its own approved bootstrap, key
+custody, installer digest and unchanged script asset. It needs no Client pair
+and approves no Client or Deployment.
+
 ## Native Client candidates
+
+Use the [offline preflight](../tools/review-client-release.py) from a trusted
+checkout with its reviewed `install.py`, Python 3.9+ and a private, exclusive
+staging directory. It reads both archives without extracting or running them.
+Choose **one** input below; never convert a workflow build into a fictitious
+release snapshot. A failure blocks both platforms. A pass is not provenance,
+a licence decision, or authority to publish or sign.
+
+### Private post-attestation handoff
+
+An authorized verifier must first verify the final archives **and** their
+sidecars against the pinned producer workflow, approved main commit and one
+attested invocation. The producer's pre-attestation build check is not enough.
+Obtain the exact stable version, full source commit, invocation and SHA-256 of
+the original report bytes independently through an authenticated channel.
+Do not compute the expected digest from the copy under review. Stop on any
+missing, stale or unconfirmed input. Keep the report, invocation and evidence
+private; don't put them in public jobs, issues, logs or release assets.
+
+Keep the report outside the staging directory. Preserve the two producer
+folders `workstation-x86_64-unknown-linux-gnu` and
+`workstation-aarch64-apple-darwin` with exactly the matching
+`ahri-tre-VERSION-TARGET.tar` and `.tar.sha256` in each. No `source.json`.
+Use a private terminal without tracing; the variables below are placeholders
+for those independently reviewed inputs, not values to source from a file.
+
+```bash
+python3 -I tools/review-client-release.py "$stage" "$version" "$revision" \
+  --handoff "$report" --report-sha256 "$expected_digest" \
+  --expected-invocation "$expected_invocation"
+```
+
+The reviewer checks the raw report (at most 64 KiB) before parsing, requires
+`promotion_authorized: false`, and matches the four exact names, sizes and
+hashes. It does not contact the producer or verify attestations itself. Never
+retry a failed handoff as a published snapshot.
+
+### Published stable producer snapshot
 
 Use a private, trusted release machine with GitHub CLI read access. Review the
 exact stable tag and full commit independently in the upstream checkout. Stop
@@ -57,15 +100,19 @@ for target in x86_64-unknown-linux-gnu aarch64-apple-darwin; do
   gh release download "v$version" -R "$repo" --dir "$stage" \
     -p "$file" -p "$file.sha256"
 done
-python3 tools/review-client-release.py "$stage" "$version" "$revision"
+python3 -I tools/review-client-release.py "$stage" "$version" "$revision"
 ```
 
-The [offline preflight](../tools/review-client-release.py) needs Python 3.9+.
-It checks the exact pair against GitHub sizes and SHA-256 digests, then checks
-the upstream checksum files, manifest identity, required notices and `bin/`
-contents. It reads tar members without extracting or running them. A nonzero
-exit blocks **both** targets. Run `python3 tests/client-release.py` to exercise
-these checks with synthetic fixtures.
+### Common checks
+
+Check each sidecar against its own authenticated identity and require the
+lowercase tar digest, two spaces, exact tar basename and LF. The preflight
+checks both candidate manifests, Client-only roles, ABI and bootstrap versions,
+platform libraries, dependency reports, notices and candidate SPDX identity.
+It rejects rehearsal packages even when the build profile is `release`. Retain
+the full producer audit separately; these checks do not establish licence
+coverage or prove runtime behaviour. Run `python3 tests/client-release.py`
+with synthetic fixtures to exercise both modes.
 
 Only `ahri-tre` and `ahri-tred` are expected in `bin/`. An installer that
 selects a Client role at install time does **not** make a mixed archive suitable
@@ -84,17 +131,25 @@ procedures with the approved distribution channel.
    explicit redistribution approval for each component and preserve notices.
 2. Verify build provenance independently. Two checksums from one GitHub release
    detect changed bytes against a captured snapshot; they do not prove who built
-   them. Record the exact source revision, release and asset IDs, targets, sizes,
-   digests, verification evidence and approval privately. Recheck the source
-   release and asset identities before promotion; restart review on any change.
-3. Qualify both supported platforms natively. Publish only explicitly approved,
-   unchanged files with a verifiable release catalogue binding each exact version
-   and target to its digest. Never accept a download URL from a connection
-   package. Do not enable unattended installation without an independently
-   trusted catalogue and a way to withdraw a release.
-4. After separate approval and publication, verify anonymous downloads on both
-   platforms against trusted digests. Check refusal for a changed byte, missing
-   build or withdrawn version. Never replace bytes under an approved version.
+   them. Record the exact source revision, targets, sizes and digests for all four
+   files. Bind them privately to the release and asset IDs or authenticated
+   report digest and invocation, verification evidence and named approvals.
+   Recheck these identities before promotion. Any changed bytes, including
+   platform signing changes, require fresh audit, provenance and acceptance.
+3. Require native acceptance on both WSL2 AMD64 and Apple Silicon, including
+   registration and recovery. Require Apple Developer ID signing, notarisation
+   and Gatekeeper checks on the final build. **Stop** without both results,
+   current provenance and a recorded redistribution and disclosure decision
+   for every shipped file. Obtain separate explicit release-owner approval
+   before promotion. A successful technical review cannot stand in for it.
+4. Only after approval, publish the unchanged pair and both sidecars under
+   `client-vVERSION`. Verify anonymous retrieval against the four reviewed
+   identities. Only then may the institutional custodian sign a higher-sequence
+   catalogue binding the exact producer revision and both tar sizes and digests.
+   No private evidence or sidecar fields belong in the catalogue. Never replace
+   bytes in place. Withdraw with a higher sequence omitting the version; test
+   changed bytes, missing target, rollback and withdrawal refusals. Deployment
+   trust, Client pins and connection export are separate decisions.
 
 See the [release catalogue contract](contracts/releases-v1/README.md) for the
 proposed signed metadata, immutable asset names and withdrawal rules.

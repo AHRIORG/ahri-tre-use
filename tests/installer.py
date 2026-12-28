@@ -5,6 +5,7 @@ import io
 import json
 import os
 import platform
+import runpy
 import shutil
 from pathlib import Path
 import subprocess
@@ -13,6 +14,7 @@ import tarfile
 import tempfile
 import time
 import unittest
+from contextlib import redirect_stdout
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE = ROOT / 'docs/contracts/releases-v1/catalogue.example.json'
@@ -24,6 +26,52 @@ INSTALLER = (ROOT / 'install.py').read_text()
 
 def description(path):
     return {'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'size': path.stat().st_size}
+
+
+SHARE = 'share/ahri-tre/'
+
+
+def candidate_files(target, revision, *, version='1.2.3', override=None):
+    """Minimal synthetic Client contract, shared with the offline reviewer tests."""
+    suffix = 'dylib' if target == MAC else 'so'
+    libraries = [f'lib/lib{name}.{suffix}' for name in ('duckdb', 'ahri_tre_ffi_c')]
+    reports = ['bin-ahri-tre', 'bin-ahri-tred', 'lib-ffi', 'lib-duckdb']
+    files = {'install.sh': b'fixture', 'bin/ahri-tre': b'fake', 'bin/ahri-tred': b'fake',
+             'include/ahri_tre_ffi_c.h': b'header', SHARE + 'client-credential-directory.sh': b'helper',
+             **{name: b'library' for name in libraries}}
+    for name in ('LICENSE', 'DUCKDB-LICENSE.txt', 'PostgreSQL-LICENSE.txt'):
+        files[SHARE + 'licenses/' + name] = b'notice'
+    if target == MAC:
+        entries = []
+        for i, name in enumerate(('libssl.3.dylib', 'libcrypto.3.dylib'), 1):
+            lib = 'lib/' + name
+            notice = SHARE + 'licenses/' + name + '-LICENSE.txt'
+            files[lib], files[notice] = b'Apple library', b'Apple notice'
+            entries.append(dict(path=lib, sha256=hashlib.sha256(files[lib]).hexdigest(), source_sha256='c' * 64,
+                                license='Apache-2.0', license_path=notice,
+                                license_sha256=hashlib.sha256(files[notice]).hexdigest()))
+            libraries.append(lib)
+            reports.append('lib-runtime-' + str(i))
+        files[SHARE + 'macos-runtime-dependencies.json'] = json.dumps(entries).encode()
+    else:
+        files[SHARE + 'licenses/OpenSSL-LICENSE.txt'] = b'Linux notice'
+    reports = [SHARE + 'dependency-audit/' + name + '.txt' for name in reports]
+    files.update({name: b'dependency summary' for name in reports})
+    role = dict(binaries=['ahri-tre', 'ahri-tred'], libraries=[Path(name).name for name in libraries])
+    installer = dict(schema_version='ahri-tre.installer.v1', default_role='client', roles=dict(client=role))
+    files[SHARE + 'installer.json'] = json.dumps(installer).encode()
+    manifest = dict(schema_version='ahri-tre.package.v1', package_name='ahri-tre', workspace_version=version,
+                    target=target, source_revision=revision, build_profile='release', installer=installer,
+                    archive_path=f'ahri-tre-{version}-{target}.tar', dependency_reports=reports,
+                    compatibility=dict(rehearsal=False, client_bootstrap=1, c_abi=dict(current='2')),
+                    staged_binaries=[{'path': 'bin/' + name} for name in role['binaries']],
+                    staged_libraries=[{'path': name} for name in libraries])
+    manifest.update(override or {})
+    files[SHARE + 'manifest.json'] = json.dumps(manifest).encode()
+    namespace = f'https://github.com/AHRIORG/ahri-tre-rs/spdx/{version}/{target}/workstation/{revision}/candidate'
+    files[SHARE + 'sbom.spdx.json'] = json.dumps(dict(spdxVersion='SPDX-2.3', documentNamespace=namespace,
+                                                      packages=[dict(name='libduckdb')])).encode()
+    return files
 
 
 class ReleaseFixture(unittest.TestCase):
@@ -73,24 +121,20 @@ cp -- "${3##*/}" "$2"
         self.native(LINUX)
         self.native(MAC)
 
-    def native(self, target, *, extra=None, worker=False, escape=False, symlink=False, fail=False, version='1.2.3'):
+    def native(self, target, *, extra=None, worker=False, escape=False, symlink=False, fail=False,
+               version='1.2.3', override=None, omit=None):
         path = self.stage / f'ahri-tre-1.2.3-{target}.tar'
-        manifest = dict(schema_version='ahri-tre.package.v1', package_name='ahri-tre',
-                        workspace_version=version, source_revision=self.client['revision'],
-                        target=target, build_profile='release',
-                        staged_binaries=[{'path': 'bin/ahri-tre'}, {'path': 'bin/ahri-tred'}])
-        installer = '''#!/bin/bash
+        files = candidate_files(target, self.client['revision'], version=version, override=override)
+        files['install.sh'] = 'exit 19' if fail else '''#!/bin/bash
 set -eu
 [[ $# == 3 && $1 == --role && $2 == client && $3 == "$HOME/.local/share/ahri-tre-use/installer/native" ]]
 touch "$HOME/called"
-mkdir -p "$3/current"
-cp -R bin share "$3/current/"
+root=versions/0123456789abcdef0123456789abcdef
+mkdir -p "$3/$root"
+cp -R install.sh bin lib include share "$3/$root/"
+ln -s "$root" "$3/current"
 '''
-        files = {'bin/ahri-tre': 'fake', 'bin/ahri-tred': 'fake',
-                 'share/ahri-tre/manifest.json': json.dumps(manifest),
-                 'share/ahri-tre/licenses/LICENSE': 'synthetic notice',
-                 'share/ahri-tre/sbom.spdx.json': '{}',
-                 'install.sh': 'exit 19' if fail else installer}
+        files.pop(omit, None)
         if extra:
             files.update(extra)
         if worker:
@@ -208,6 +252,64 @@ class Install(ReleaseFixture):
                 self.native(HOST_TARGET, **case)
                 self.cli('--apply', '--client', '1.2.3', error=error)
                 self.assertFalse((self.home / 'called').exists())
+
+    def test_candidate_required_before_execution(self):
+        compatibility = dict(rehearsal=False, client_bootstrap=1, c_abi=dict(current='2'))
+        for case in [dict(override=dict(compatibility=dict(compatibility, rehearsal=True))),
+                     dict(override=dict(compatibility=dict(compatibility, rehearsal=0))),
+                     dict(override=dict(compatibility=dict(compatibility, c_abi=dict(current='1')))),
+                     dict(override=dict(compatibility=dict(compatibility, client_bootstrap=True))),
+                     dict(override=dict(installer=dict(default_role='all', roles={}))),
+                     dict(omit=SHARE + 'licenses/DUCKDB-LICENSE.txt'),
+                     dict(omit=SHARE + 'licenses/PostgreSQL-LICENSE.txt'),
+                     dict(extra={SHARE + 'sbom.spdx.json': b'{}'}),
+                     dict(extra={SHARE + 'client.toml': b'unexpected'}),
+                     dict(extra={SHARE + 'installer.json': b'{"roles":{},"roles":{}}'})]:
+            with self.subTest(case=case):
+                self.doc['sequence'] += 1
+                self.native(HOST_TARGET, **case)
+                self.cli('--apply', '--client', '1.2.3', error='Installation stopped')
+                self.assertFalse((self.home / 'called').exists())
+
+    def test_activated_bytes_must_match(self):
+        self.native(HOST_TARGET, extra={'install.sh': '''set -eu
+root=versions/0123456789abcdef0123456789abcdef
+mkdir -p "$3/$root"
+cp -R install.sh bin lib include share "$3/$root/"
+ln -s "$root" "$3/current"
+echo changed > "$3/current/bin/ahri-tre"
+'''})
+        self.cli('--apply', '--client', '1.2.3', error='Activated Client differs')
+
+    def test_scripts_only_no_native_asset(self):
+        self.doc['clients'] = {}
+        self.cli('--apply')
+        self.assertTrue(self.command.is_file())
+        self.cli('--client', '1.2.3', '--apply', error='withdrawn')
+        self.assertNotIn('/client-v', (self.stage / 'requests').read_text())
+        self.assertFalse((self.home / 'called').exists())
+
+    def test_producer_positional_rehearsal_interface(self):
+        import time
+        from unittest.mock import patch
+        self.native(HOST_TARGET, override={'compatibility': dict(rehearsal=True)})
+        api = runpy.run_path(str(ROOT / 'install.py'))
+        selected = api['select'](self.doc, HOST_TARGET, '1.2.3')
+        base = self.home / api['ROOT']
+        stage = base / 'exercise'
+        stage.mkdir(parents=True)
+        archive = self.stage / (selected[1] + '.tar')
+        bad = (*selected[:2], dict(selected[2], sha256='0' * 64), selected[3])
+        with patch.dict(os.environ, self.env, clear=True), patch.dict(api['apply'].__globals__, {
+                'fetch': lambda url, dest, limit: shutil.copyfile(archive, dest)}):
+            with self.assertRaisesRegex(ValueError, 'SHA-256'):
+                api['apply'](stage, base, self.home, bad, HOST_TARGET, '1.2.3', time.time() + 300)
+            self.assertFalse((self.home / 'called').exists())
+            with redirect_stdout(io.StringIO()):
+                api['apply'](stage, base, self.home, selected, HOST_TARGET, '1.2.3', time.time() + 300)
+            self.assertTrue((self.home / 'called').exists())
+            with self.assertRaisesRegex(ValueError, 'manifest'):
+                api['check_client'](stage / selected[1], '1.2.3', '0' * 40, HOST_TARGET)
 
     def test_failed_native_handoff(self):
         self.native(HOST_TARGET, fail=True)

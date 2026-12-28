@@ -16,7 +16,7 @@ import unittest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from installer import HOST_TARGET, MAC, ROOT, ReleaseFixture
+from installer import HOST_TARGET, MAC, ROOT, SHARE, ReleaseFixture
 
 ISSUER = 'https://browser.example.test'
 DEPLOYMENT = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
@@ -40,7 +40,7 @@ set -eu
 root=versions/0123456789abcdef0123456789abcdef
 if [[ $# == 3 ]]; then
   mkdir -p "$3/$root"
-  cp -R bin lib share "$3/$root/"
+  cp -R install.sh bin lib include share "$3/$root/"
   ln -s "$root" "$3/current"
   exit
 fi
@@ -116,12 +116,7 @@ class Connection(ReleaseFixture):
         suffix, platform = ('dylib', 'aarch64-macos-unix') if HOST_TARGET == MAC else ('so', 'x86_64-linux-unix')
         lib = self.stage / 'fake'
         subprocess.run(['cc', '-shared', '-fPIC', '-x', 'c', '-', '-o', lib], input=LIBRARY, text=True, check=True)
-        manifest = dict(schema_version='ahri-tre.package.v1', package_name='ahri-tre', workspace_version='1.2.3',
-                        source_revision=self.client['revision'], target=HOST_TARGET, build_profile='release',
-                        compatibility=dict(rehearsal=False, c_abi=dict(current='2')),
-                        staged_binaries=[{'path': 'bin/ahri-tre'}, {'path': 'bin/ahri-tred'}])
         self.native(HOST_TARGET, extra={'install.sh': PRODUCER, 'bin/ahri-tre': CLIENT.replace('PLATFORM', platform),
-                    'share/ahri-tre/manifest.json': json.dumps(manifest),
                     'lib/libahri_tre_ffi_c.' + suffix: lib.read_bytes(), 'lib/libduckdb.' + suffix: lib.read_bytes()})
         self.cli('--apply')
         self.cli('--apply', '--client', '1.2.3')
@@ -311,6 +306,38 @@ class Connection(ReleaseFixture):
         self.invoke('import', ok=False)
         self.assertFalse((self.home / 'unverified').exists())
         self.assertFalse(self.entry.exists())
+
+    def test_candidate_refusal_before_verification_or_load(self):
+        # Instrument only the disposable interpreter helper, never a real Client.
+        helper = next(self.base.glob('tools-*/scripts/lib/native.py'))
+        marker = self.stage / 'loaded'
+        helper.write_text(f'from pathlib import Path\nPath({str(marker)!r}).touch()\n' + helper.read_text())
+        self.invoke('import')
+        self.assertTrue(marker.exists())
+        marker.unlink()
+        verified = self.home / 'verified'
+        verified.unlink()
+        before = self.snapshot()
+        for case in [dict(override={'compatibility': dict(rehearsal=True, client_bootstrap=1, c_abi={'current': '2'})}),
+                     dict(omit=SHARE + 'licenses/DUCKDB-LICENSE.txt')]:
+            with self.subTest(case=case):
+                self.doc['sequence'] += 1
+                self.native(HOST_TARGET, extra={'install.sh': 'touch "$HOME/verified"; exit 1'}, **case)
+                self.sign()
+                self.issue([X], 8)
+                self.invoke(ok=False)
+                self.assertEqual(self.snapshot(), before)
+                self.assertFalse(verified.exists())
+                self.assertFalse(marker.exists())
+
+    def test_import_refuses_incomplete_candidate(self):
+        self.doc['sequence'] += 1
+        self.native(HOST_TARGET, omit=SHARE + 'licenses/PostgreSQL-LICENSE.txt',
+                    extra={'install.sh': 'touch "$HOME/verified"; exit 1'})
+        self.sign()
+        self.invoke('import', ok=False)
+        self.assertFalse(self.entry.exists())
+        self.assertFalse((self.home / 'verified').exists())
 
     def test_install_check_and_noop(self):
         out = self.invoke('import')

@@ -143,16 +143,6 @@ def review(title, item):
               'profiles:', ascii(row['execution_profiles']))
 
 
-def active_root(base):
-    prefix = base / 'native'
-    current = prefix / 'current'
-    check(prefix.resolve() == prefix and current.is_symlink(),
-          'Install the exact Client separately with the authenticated installer.')
-    link = os.readlink(current)
-    check(re.fullmatch('versions/[0-9a-f]{32}', link) and current.resolve(strict=True) == prefix / link)
-    return prefix / link
-
-
 def verify_client(base, target, version, client, path, encoded):
     # Only after confirmation: no interactive wait between authenticating the
     # archive, checking registration and idle state, and using the Client.
@@ -162,18 +152,15 @@ def verify_client(base, target, version, client, path, encoded):
         install.record_sequence(stage, base / 'catalogue.json', stamp)
         check(version in doc['clients'], 'Required Client unavailable or withdrawn. No substitution.')
         selected = install.select(doc, target, version)
-        tree, files = install.verified_asset(stage, selected, doc['expires'])
-        install.check_client(tree, version, selected[3], target)
-        compatibility = document((tree / 'share/ahri-tre/manifest.json').read_bytes())['compatibility']
-        suffix = 'dylib' if sys.platform == 'darwin' else 'so'
-        check(compatibility['rehearsal'] is False and compatibility['c_abi']['current'] == '2' and
-              {'install.sh', 'lib/libduckdb.' + suffix, 'lib/libahri_tre_ffi_c.' + suffix} <= files,
-              'A released ABI 2 Client is required.')
-        check(active_root(base) == client, 'Client changed. Start again.')
+        tree, _ = install.verified_asset(stage, selected, doc['expires'])
+        expected = install.check_candidate(tree, version, selected[3], target)
+        check(install.active_root(base) == client and
+              install.check_candidate(client, version, selected[3], target) == expected and
+              time.time() < doc['expires'], 'Client or approval changed. Start again.')
         verified = subprocess.run(['/bin/bash', './install.sh', '--role', 'client', base / 'native', 'verify'],
                                   cwd=tree, stdin=subprocess.DEVNULL, capture_output=True, timeout=180)
         check(verified.returncode == 0, 'Client busy or verification failed. Check the installation separately.')
-        check(active_root(base) == client and time.time() < doc['expires'], 'Client or approval changed. Retry.')
+        check(install.active_root(base) == client and time.time() < doc['expires'], 'Client or approval changed. Retry.')
         stage_check(path, tree, encoded)
         return doc['expires']
 
@@ -240,7 +227,7 @@ def transact(root, base, name, download, issuer, target):
         after = {r['id']: r for r in proposed['datastores']}
         print('Removed:', sorted(before.keys() - after.keys()), 'Added:', sorted(after.keys() - before.keys()))
         print('Changed:', sorted(uid for uid in before.keys() & after.keys() if before[uid] != after[uid]))
-    client = active_root(base)
+    client = install.active_root(base)
     proposed['client']['root'] = str(client)
     with tempfile.TemporaryDirectory(dir=root, prefix='.import-') as tmp:
         stage = Path(tmp) / name
@@ -259,7 +246,7 @@ def transact(root, base, name, download, issuer, target):
               'Trust changed. Retry with a fresh download.')
         check(previous(root, name, refresh) == old and inventory(root) == records,
               'Inventory changed during review. Start again.')
-        check(active_root(base) == client, 'Client changed. Start again.')
+        check(install.active_root(base) == client, 'Client changed. Start again.')
         check_stage(stage, encoded, data['bootstrap'])
         check(time.time() < min(data['expires_at'], expires), 'Download or catalogue expired. Retry.')
         if proposed == old:

@@ -3,12 +3,15 @@
 import hashlib
 import io
 import json
+import runpy
 from pathlib import Path
 import subprocess
 import sys
 import tarfile
 import tempfile
 import unittest
+
+from installer import candidate_files, SHARE
 
 CHECK = Path(__file__).resolve().parents[1] / 'tools/review-client-release.py'
 LINUX = 'x86_64-unknown-linux-gnu'
@@ -26,19 +29,17 @@ class ReleaseReview(unittest.TestCase):
 
     def package(self, target, *, extra=None, omit=None, override=None):
         path = self.stage / f'ahri-tre-1.2.3-{target}.tar'
-        files = {'bin/ahri-tre', 'bin/ahri-tred', 'install.sh', 'share/ahri-tre/licenses/LICENSE',
-                 'share/ahri-tre/sbom.spdx.json', 'share/ahri-tre/manifest.json'}
+        files = candidate_files(target, COMMIT, override=override)
         if extra:
-            files.add(extra)
-        files.discard(omit)
-        manifest = dict(schema_version='ahri-tre.package.v1', package_name='ahri-tre',
-                        workspace_version='1.2.3', target=target, source_revision=COMMIT,
-                        build_profile='release', staged_binaries=[{'path': name} for name in files
-                                                                  if name.startswith('bin/')])
-        manifest.update(override or {})
+            files[extra] = b'fixture'
+        files.pop(omit, None)
+        if not override and extra and extra.startswith('bin/'):
+            manifest = json.loads(files[SHARE + 'manifest.json'])
+            manifest['staged_binaries'].append({'path': extra})
+            files[SHARE + 'manifest.json'] = json.dumps(manifest).encode()
         with tarfile.open(path, 'w') as tar:
             for name in sorted(files):
-                data = json.dumps(manifest).encode() if name.endswith('manifest.json') else b'fixture'
+                data = files[name]
                 member = tarfile.TarInfo(f'{path.stem}/{name}')
                 member.size = len(data)
                 tar.addfile(member, io.BytesIO(data))
@@ -57,7 +58,7 @@ class ReleaseReview(unittest.TestCase):
         if reason:
             self.assertIn(reason, result.stderr)
         else:
-            self.assertEqual(result.stdout.count('structural checks passed'), 2)
+            self.assertIn('Both targets passed offline preflight only', result.stdout)
 
     def test_pair(self):
         self.package(LINUX)
@@ -74,7 +75,7 @@ class ReleaseReview(unittest.TestCase):
     def test_tampering(self):
         path = self.package(LINUX)
         path.write_bytes(b'x' * path.stat().st_size)
-        self.review('GitHub digest mismatch')
+        self.review('asset digest mismatch')
 
     def test_sidecar_names_another_file(self):
         path = self.package(LINUX)
@@ -111,6 +112,221 @@ class ReleaseReview(unittest.TestCase):
     def test_invalid_path(self):
         self.package(LINUX, extra='../file')
         self.review('unsafe or duplicate archive path')
+
+
+class CandidateReview(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.stage = Path(temp.name)
+        self.private = self.stage / 'pair'
+        self.flat = self.stage / 'published'
+        self.flat.mkdir()
+        self.report = self.stage / 'PRIVATE-report.json'
+        self.doc = dict(revision=COMMIT, version='1.2.3', promotion_authorized=False,
+                        workflow='AHRIORG/ahri-tre-rs/.github/workflows/workstation-client.yml',
+                        invocation='PRIVATE-invocation', assets=[])
+        self.files = {t: candidate_files(t, COMMIT) for t in (MAC, LINUX)}
+        self.write_pair()
+
+    def write_pair(self, change_sidecar=None):
+        self.doc['assets'] = []
+        release = dict(tag_name='v1.2.3', draft=False, prerelease=False, assets=[])
+        for target, files in self.files.items():
+            folder = self.private / ('workstation-' + target)
+            folder.mkdir(parents=True, exist_ok=True)
+            path = folder / f'ahri-tre-1.2.3-{target}.tar'
+            with tarfile.open(path, 'w') as tar:
+                for name, data in files.items():
+                    item = tarfile.TarInfo(path.stem + '/' + name)
+                    item.size = len(data)
+                    tar.addfile(item, io.BytesIO(data))
+            sidecar = path.with_suffix('.tar.sha256')
+            line = f'{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n'
+            sidecar.write_bytes((change_sidecar(line) if change_sidecar and target == MAC else line).encode())
+            for asset in (path, sidecar):
+                raw = asset.read_bytes()
+                (self.flat / asset.name).write_bytes(raw)
+                digest = hashlib.sha256(raw).hexdigest()
+                self.doc['assets'].append(dict(name=asset.name, size=len(raw), sha256=digest))
+                release['assets'].append(dict(name=asset.name, size=len(raw), digest='sha256:' + digest))
+        (self.flat / 'source.json').write_text(json.dumps(release))
+
+    def arguments(self, raw=None):
+        if raw is None:
+            raw = json.dumps(self.doc).encode()
+        self.report.write_bytes(raw)
+        return ['--handoff', self.report, '--report-sha256', hashlib.sha256(raw).hexdigest(),
+                '--expected-invocation', 'PRIVATE-invocation']
+
+    def command(self, folder, *args, success=False):
+        result = subprocess.run([sys.executable, '-I', CHECK, folder, '1.2.3', COMMIT, *args],
+                                cwd=self.stage, capture_output=True, text=True)
+        self.assertNotIn('PRIVATE', result.stdout + result.stderr)
+        self.assertNotIn(str(self.stage), result.stdout + result.stderr)
+        if success:
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn('not authorized', result.stdout)
+        else:
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(result.stdout, '')
+            self.assertTrue(result.stderr.startswith('BLOCKED:'), result.stderr)
+        return result
+
+    def reject_both(self):
+        self.command(self.private, *self.arguments())
+        self.command(self.flat)
+
+    def test_independent_inputs_and_no_staging_import(self):
+        (self.stage / 'install.py').write_text('raise AssertionError("PRIVATE")')
+        self.command(self.private, *self.arguments(), success=True)
+        self.command(self.flat, success=True)
+        args = self.arguments()
+        for i in (0, 2, 4):
+            self.command(self.private, *args[:i], *args[i+2:])
+        self.command(self.private, *args[:-1], 'other')
+        self.command(self.private, *args, *args[-2:])
+        self.command(self.private, *args, '--PRIVATE-unknown')
+        self.command(self.flat, *args)
+        (self.private / 'source.json').write_bytes((self.flat / 'source.json').read_bytes())
+        self.command(self.private, *args)
+        self.command(self.private)
+
+    def test_report_bytes_checked_first_and_strict_json(self):
+        args = self.arguments()
+        raw = self.report.read_bytes()
+        self.report.write_bytes(raw + b'\n')
+        self.assertIn('digest mismatch', self.command(self.private, *args).stderr)
+        self.report.write_bytes(b'not JSON')
+        self.assertIn('digest mismatch', self.command(self.private, *args).stderr)
+        for bad in (raw + b' ' * 65536, raw + b'{}', b'\xff', b'{"extra":true,' + raw[1:],
+                    b'{"promotion_authorized":false,' + raw[1:],
+                    raw.replace(b'"size":', b'"size":1,"size":', 1)):
+            self.command(self.private, *self.arguments(bad))
+
+    def test_wrong_handoff_identity_or_asset(self):
+        rows = self.doc['assets']
+        for key, value in [('promotion_authorized', True), ('promotion_authorized', 0), ('version', '1.2.4'),
+                           ('revision', 'c' * 40), ('workflow', 'other'), ('invocation', ''), ('invocation', None),
+                           ('assets', rows[:-1]), ('assets', rows + rows[:1]), ('assets', rows[:-1] + rows[:1])]:
+            with self.subTest(field=key):
+                self.command(self.private, *self.arguments(json.dumps(dict(self.doc, **{key: value})).encode()))
+        for change in (dict(size=True), dict(size=0), dict(size=rows[0]['size'] + 1), dict(target=MAC),
+                       dict(name='../PRIVATE'), dict(sha256='sha256:' + rows[0]['sha256']), dict(sha256='a' * 64)):
+            doc = dict(self.doc, assets=[dict(rows[0], **change)] + rows[1:])
+            self.command(self.private, *self.arguments(json.dumps(doc).encode()))
+        del self.doc['promotion_authorized']
+        self.command(self.private, *self.arguments())
+
+    def test_wrong_layout_and_tampered_files(self):
+        args = self.arguments()
+        folder = self.private / ('workstation-' + LINUX)
+        for path in list(folder.iterdir()):
+            raw = path.read_bytes()
+            path.write_bytes(b'!' + raw[1:])
+            self.command(self.private, *args)
+            path.write_bytes(raw)
+            moved = path.rename(self.stage / path.name)
+            self.command(self.private, *args)
+            path.symlink_to(moved)
+            self.command(self.private, *args)
+            path.unlink()
+            moved.rename(path)
+        extra = folder / 'PRIVATE'
+        extra.touch()
+        self.command(self.private, *args)
+        extra.unlink()
+        moved = folder.rename(self.stage / 'moved')
+        folder.symlink_to(moved)
+        self.command(self.private, *args)
+
+    def test_swapped_targets_and_linked_report(self):
+        args = self.arguments()
+        saved = self.report.rename(self.stage / 'saved')
+        self.report.symlink_to(saved)
+        self.command(self.private, *args)
+        self.report.unlink()
+        saved.rename(self.report)
+        first = self.private / ('workstation-' + LINUX)
+        second = self.private / ('workstation-' + MAC)
+        old = first.rename(self.stage / 'old')
+        second.rename(first)
+        old.rename(second)
+        self.command(self.private, *args)
+
+    def test_duplicate_candidate_metadata_refused(self):
+        for name in ('manifest.json', 'installer.json', 'sbom.spdx.json'):
+            files = self.files[MAC]
+            raw = files[SHARE + name]
+            files[SHARE + name] = b'{"PRIVATE":0,"PRIVATE":0,' + raw[1:]
+            self.write_pair()
+            self.reject_both()
+            files[SHARE + name] = raw
+
+    def test_sidecar_exact_bytes_even_with_matching_digests(self):
+        for edit in (lambda s: s.replace('  ', ' '), lambda s: s.replace('\n', '\r\n'),
+                     lambda s: s.replace(MAC, LINUX), lambda s: '0' * 64 + s[64:]):
+            self.write_pair(edit)
+            self.reject_both()
+
+    def test_rehearsal_only_in_structural_api(self):
+        inspection = runpy.run_path(str(CHECK))['inspect_archive']
+        files = self.files[LINUX]
+        manifest = json.loads(files[SHARE + 'manifest.json'])
+        for flag in (True, 0, 'false', None, 'missing'):
+            if flag == 'missing':
+                del manifest['compatibility']['rehearsal']
+            else:
+                manifest['compatibility']['rehearsal'] = flag
+            files[SHARE + 'manifest.json'] = json.dumps(manifest).encode()
+            self.write_pair()
+            if flag is True:
+                inspection(self.flat / f'ahri-tre-1.2.3-{LINUX}.tar', '1.2.3', LINUX, COMMIT)
+            self.reject_both()
+
+    def test_inconsistent_candidate_evidence(self):
+        for target, name, edit in [
+            (LINUX, 'manifest.json', lambda m: m['compatibility'].update(client_bootstrap=True)),
+            (MAC, 'manifest.json', lambda m: m['compatibility']['c_abi'].update(current=2)),
+            (LINUX, 'manifest.json', lambda m: m.update(archive_path='other.tar')),
+            (MAC, 'manifest.json', lambda m: m['installer']['roles'].update(all={})),
+            (LINUX, 'installer.json', lambda m: m.update(default_role='all')),
+            (MAC, 'manifest.json', lambda m: m['staged_libraries'].pop()),
+            (LINUX, 'manifest.json', lambda m: m['dependency_reports'].pop()),
+            (MAC, 'macos-runtime-dependencies.json', lambda m: m[0].update(license_sha256='0' * 64)),
+            (MAC, 'macos-runtime-dependencies.json', lambda m: m[0].update(sha256='0' * 64)),
+            (LINUX, 'sbom.spdx.json', lambda m: m.update(packages=[])),
+            (MAC, 'sbom.spdx.json', lambda m: m.update(spdxVersion='SPDX-2.2')),
+            (LINUX, 'sbom.spdx.json', lambda m: m.update(documentNamespace=m['documentNamespace'].replace('candidate', 'rehearsal'))),
+        ]:
+            with self.subTest(target=target, field=name):
+                files = self.files[target]
+                original = files[SHARE + name]
+                doc = json.loads(original)
+                edit(doc)
+                files[SHARE + name] = json.dumps(doc).encode()
+                self.write_pair()
+                self.reject_both()
+                files[SHARE + name] = original
+
+    def test_missing_or_empty_target_materials(self):
+        for target, name in [(LINUX, 'include/ahri_tre_ffi_c.h'), (MAC, 'lib/libduckdb.dylib'),
+                             (LINUX, SHARE + 'licenses/OpenSSL-LICENSE.txt'),
+                             (MAC, SHARE + 'licenses/libcrypto.3.dylib-LICENSE.txt'),
+                             (MAC, SHARE + 'macos-runtime-dependencies.json'),
+                             (MAC, SHARE + 'licenses/PostgreSQL-LICENSE.txt'),
+                             (LINUX, SHARE + 'licenses/DUCKDB-LICENSE.txt'),
+                             (LINUX, SHARE + 'client-credential-directory.sh'),
+                             (MAC, SHARE + 'dependency-audit/lib-runtime-1.txt')]:
+            with self.subTest(target=target, name=name):
+                files = self.files[target]
+                data = files.pop(name)
+                self.write_pair()
+                self.reject_both()
+                files[name] = b''
+                self.write_pair()
+                self.reject_both()
+                files[name] = data
 
 
 if __name__ == '__main__':

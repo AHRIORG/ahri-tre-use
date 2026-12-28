@@ -129,12 +129,16 @@ def select(doc, target, version):
     return f'client-v{version}', f'ahri-tre-{version}-{target}', client['targets'][target], client['revision']
 
 
-def digest(path):
+def stream_digest(stream):
     result = hashlib.sha256()
-    with path.open('rb') as stream:
-        for block in iter(lambda: stream.read(1024**2), b''):
-            result.update(block)
+    for block in iter(lambda: stream.read(1024**2), b''):
+        result.update(block)
     return result.hexdigest()
+
+
+def digest(path):
+    with path.open('rb') as stream:
+        return stream_digest(stream)
 
 
 def unpack(archive, root):
@@ -198,8 +202,23 @@ def activate_tools(stage, tree, files, home, base, sha):
     print(f'Workstation ready. Run "{command}" doctor. Add ~/.local/bin to PATH if needed.')
 
 
+SHARE = 'share/ahri-tre/'
+MANIFEST = SHARE + 'manifest.json'
+
+
+def metadata(open_member, name, limit=1024**2):
+    with open_member(name) as stream:
+        raw = stream.read(limit + 1)
+    require(0 < len(raw) <= limit, 'Invalid Client metadata size.')
+
+    def invalid(_):
+        raise ValueError('Invalid Client metadata.')
+
+    return json.loads(raw.decode('utf-8'), object_pairs_hook=unique, parse_constant=invalid)
+
+
 def check_client(root, version, revision, target):
-    manifest = json.loads((root / 'share/ahri-tre/manifest.json').read_text(), object_pairs_hook=unique)
+    manifest = metadata(lambda name: (root / name).open('rb'), MANIFEST)
     expected = dict(schema_version='ahri-tre.package.v1', package_name='ahri-tre', target=target,
                     build_profile='release', source_revision=revision, workspace_version=version)
     require(all(manifest[k] == v for k, v in expected.items()), 'Incorrect Client manifest.')
@@ -209,6 +228,107 @@ def check_client(root, version, revision, target):
     require({p.name for p in (root / 'bin').iterdir()} == binaries and
             all((root / 'bin' / n).is_file() and os.access(root / 'bin' / n, os.X_OK) for n in binaries),
             'Expected only the Client and daemon executables.')
+    return manifest
+
+
+def check_apple_runtime(files, open_member):
+    imports = metadata(open_member, SHARE + 'macos-runtime-dependencies.json')
+    require(isinstance(imports, list) and imports, 'Missing Apple runtime evidence.')
+    libraries, notices = set(), set()
+    for row in imports:
+        lib = row['path']
+        require(re.fullmatch(r'lib/lib(?:ssl|crypto)\.[0-9]+\.dylib', lib) and lib not in libraries,
+                'Unexpected Apple library.')
+        notice = SHARE + 'licenses/' + Path(lib).name + '-LICENSE.txt'
+        require(row['license'] == 'Apache-2.0' and row['license_path'] == notice,
+                'Incorrect Apple runtime notice.')
+        hex_id(row['source_sha256'], 64)
+        for name, field in ((lib, 'sha256'), (notice, 'license_sha256')):
+            require(name in files, 'Missing Apple runtime file.')
+            with open_member(name) as stream:
+                require(stream_digest(stream) == row[field], 'Incorrect Apple runtime digest.')
+        libraries.add(lib)
+        notices.add(notice)
+    return libraries, notices
+
+
+def candidate_materials(manifest, files, open_member, version, revision, target):
+    # Shared by the offline reviewer and authenticated installer. Callers check
+    # identity and supply only nonempty regular files; read no code from them.
+    compatibility = manifest['compatibility']
+    bootstrap = compatibility['client_bootstrap']
+    require(manifest['archive_path'] == f'ahri-tre-{version}-{target}.tar' and
+            compatibility['rehearsal'] is False and type(bootstrap) is int and bootstrap == 1 and
+            compatibility['c_abi']['current'] == '2', 'A released ABI 2 Client is required.')
+    installer = manifest['installer']
+    require(installer['schema_version'] == 'ahri-tre.installer.v1' and installer['default_role'] == 'client' and
+            isinstance(installer['roles'], dict) and set(installer['roles']) == {'client'} and
+            installer == metadata(open_member, SHARE + 'installer.json'),
+            'Expected only the Client installer role.')
+    mac = target == 'aarch64-apple-darwin'
+    suffix = 'dylib' if mac else 'so'
+    libraries = {f'lib/lib{name}.{suffix}' for name in ('duckdb', 'ahri_tre_ffi_c')}
+    notices = {SHARE + 'licenses/' + name for name in ('LICENSE', 'DUCKDB-LICENSE.txt', 'PostgreSQL-LICENSE.txt')}
+    reports = {'bin-ahri-tre', 'bin-ahri-tred', 'lib-ffi', 'lib-duckdb'}
+    if mac:
+        imported, terms = check_apple_runtime(files, open_member)
+        libraries.update(imported)
+        notices.update(terms)
+        reports.update(f'lib-runtime-{i}' for i in range(1, len(imported) + 1))
+    else:
+        notices.add(SHARE + 'licenses/OpenSSL-LICENSE.txt')
+    reports = {SHARE + 'dependency-audit/' + name + '.txt' for name in reports}
+    role = installer['roles']['client']
+    require(all(isinstance(items, list) for items in (role['binaries'], role['libraries'],
+                                                       manifest['staged_libraries'], manifest['dependency_reports'])) and
+            sorted(role['binaries']) == ['ahri-tre', 'ahri-tred'] and
+            sorted(role['libraries']) == sorted(Path(lib).name for lib in libraries) and
+            sorted(row['path'] for row in manifest['staged_libraries']) == sorted(libraries) and
+            sorted(manifest['dependency_reports']) == sorted(reports), 'Incorrect Client declarations.')
+    required = libraries | notices | reports | {
+        'bin/ahri-tre', 'bin/ahri-tred', 'install.sh', 'include/ahri_tre_ffi_c.h', MANIFEST,
+        SHARE + 'client-credential-directory.sh', SHARE + 'installer.json', SHARE + 'sbom.spdx.json'}
+    if mac:
+        required.add(SHARE + 'macos-runtime-dependencies.json')
+    optional = {SHARE + 'README.md', SHARE + 'RELEASE_NOTES.md'}
+    require(required <= files and all(re.fullmatch(r'share/ahri-tre/schemas/[\w.-]+\.json', name)
+                                      for name in files - required - optional),
+            'Missing or unexpected Client evidence.')
+    sbom = metadata(open_member, SHARE + 'sbom.spdx.json', 16 * 1024**2)
+    namespace = f'https://github.com/AHRIORG/ahri-tre-rs/spdx/{version}/{target}/workstation/{revision}/candidate'
+    require(sbom['spdxVersion'] == 'SPDX-2.3' and sbom['documentNamespace'] == namespace and
+            isinstance(sbom['packages'], list) and sbom['packages'] and
+            all(isinstance(row, dict) and isinstance(row.get('name'), str) and row['name'].strip()
+                for row in sbom['packages']), 'Incorrect Client SPDX inventory.')
+
+
+def check_candidate(root, version, revision, target):
+    # Retain the verified snapshot for comparison with the activated tree.
+    files = {}
+    pending = [root]
+    while pending:
+        for path in pending.pop().iterdir():
+            info = path.lstat()
+            if stat.S_ISDIR(info.st_mode):
+                pending.append(path)
+            else:
+                require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and info.st_size > 0,
+                        'Invalid Client file.')
+                files[path.relative_to(root).as_posix()] = digest(path)
+    manifest = check_client(root, version, revision, target)
+    candidate_materials(manifest, files.keys(), lambda name: (root / name).open('rb'), version, revision, target)
+    return files
+
+
+def active_root(base):
+    prefix = base / 'native'
+    current = prefix / 'current'
+    require(prefix.resolve() == prefix and current.is_symlink(),
+            'Install the exact Client separately with the authenticated installer.')
+    link = os.readlink(current)
+    require(re.fullmatch('versions/[0-9a-f]{32}', link) and current.resolve(strict=True) == prefix / link,
+            'Unexpected Client activation.')
+    return prefix / link
 
 
 def verified_asset(stage, selected, expires):
@@ -224,6 +344,12 @@ def verified_asset(stage, selected, expires):
 
 
 def apply(stage, base, home, selected, target, version, expires):
+    # Structural entry point for the producer's isolated rehearsal harness.
+    # Never select this policy from a CLI option, catalogue field or environment.
+    _apply(stage, base, home, selected, target, version, expires, candidate=False)
+
+
+def _apply(stage, base, home, selected, target, version, expires, *, candidate):
     _, _, asset, revision = selected
     tree, files = verified_asset(stage, selected, expires)
     if version is None:
@@ -231,12 +357,20 @@ def apply(stage, base, home, selected, target, version, expires):
         return
     require({'install.sh', 'share/ahri-tre/licenses/LICENSE', 'share/ahri-tre/sbom.spdx.json'} <= files,
             'Missing installer, licence or SBOM.')
-    check_client(tree, version, revision, target)
+    if candidate:
+        approved = check_candidate(tree, version, revision, target)
+        require(time.time() < expires, 'Catalogue expired during verification. Retry.')
+    else:
+        check_client(tree, version, revision, target)
     prefix = base / 'native'
     require(not prefix.is_symlink(), 'Linked native prefix refused.')
     # Only the trusted producer owns the registration, receipt and recovery.
     subprocess.run(['/bin/bash', './install.sh', '--role', 'client', prefix], cwd=tree, check=True)
-    check_client(prefix / 'current', version, revision, target)
+    if candidate:
+        require(check_candidate(active_root(base), version, revision, target) == approved,
+                'Activated Client differs from the approved archive.')
+    else:
+        check_client(prefix / 'current', version, revision, target)
     print(f'Client {version} installed. Run tre-use doctor --client-root "{prefix}/current".')
 
 
@@ -304,7 +438,7 @@ def run(args):
             # Persist an observed withdrawal even when the requested version is absent.
             selected = select(doc, target, args.client)
             print(f'Installing {selected[1]}', flush=True)
-            apply(stage, base, home, selected, target, args.client, doc['expires'])
+            _apply(stage, base, home, selected, target, args.client, doc['expires'], candidate=True)
 
 
 if __name__ == '__main__':
@@ -321,5 +455,7 @@ if __name__ == '__main__':
         run(options)
     except (ValueError, OSError, TypeError, KeyError, IndexError, tarfile.TarError, subprocess.CalledProcessError) as err:
         sys.exit(f'Installation stopped: {err}')
+    except (RuntimeError, OverflowError, AttributeError):
+        sys.exit('Installation stopped: invalid release metadata or installation path.')
     except KeyboardInterrupt:
         sys.exit('Cancelled. If a native job started, check its receipt before resuming.')
