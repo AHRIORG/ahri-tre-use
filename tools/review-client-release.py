@@ -86,7 +86,8 @@ def handoff(directory, version, revision, pairs, report, report_sha256, invocati
     require(doc['revision'] == revision and doc['version'] == version and doc['workflow'] == WORKFLOW
             and invocation.strip() and invocation.isprintable() and doc['invocation'] == invocation
             and doc['promotion_authorized'] is False, 'incorrect handoff identity or authority')
-    require(isinstance(doc['assets'], list) and len(doc['assets']) == 4, 'expected four assets')
+    require(isinstance(doc['assets'], list) and len(doc['assets']) == 2 * len(pairs),
+            'wrong handoff asset count')
     assets = {}
     for row in doc['assets']:
         require(isinstance(row, dict) and set(row) == {'name', 'size', 'sha256'}
@@ -165,30 +166,33 @@ def _inspect(stream, stem, version, target, revision, *, candidate):
             candidate['candidate_materials'](manifest, files, open_member, version, revision, target)
 
 
-def review(directory, version, revision, *, report=None, report_sha256=None, invocation=None):
+def review(directory, version, revision, *, target=None, report=None, report_sha256=None, invocation=None):
     require(re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version), 'expected an exact stable version')
     require(re.fullmatch('[0-9a-f]{40}', revision), 'expected the full source commit')
     require(not directory.is_symlink() and directory.is_dir(), 'expected a staging directory')
     inputs = (report, report_sha256, invocation)
     private = report is not None
     require(all(x is not None for x in inputs) or all(x is None for x in inputs), 'incomplete handoff options')
+    require(target is None or target in TARGETS, 'unknown review target')
+    targets = TARGETS if target is None else (target,)
     pairs = {}
-    for target in TARGETS:
-        name = f'ahri-tre-{version}-{target}.tar'
-        pairs[target] = (name, name + '.sha256')
+    for platform in targets:
+        name = f'ahri-tre-{version}-{platform}.tar'
+        pairs[platform] = (name, name + '.sha256')
     if private:
         assets = handoff(directory, version, revision, pairs, *inputs)
     else:
         assets = published(directory, version, [n for pair in pairs.values() for n in pair])
     # Resolve from the trusted checkout, never the candidate or current directory.
     policy = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'install.py'))
-    for target, (name, sidecar) in pairs.items():
-        folder = directory / ('workstation-' + target) if private else directory
+    for platform, (name, sidecar) in pairs.items():
+        folder = directory / ('workstation-' + platform) if private else directory
         with verified_asset(folder / name, assets[name], 1024**3) as stream:
             with verified_asset(folder / sidecar, assets[sidecar], 1024) as checksum:
                 require(checksum.read(1025) == f'{assets[name][1]}  {name}\n'.encode(), 'checksum or filename mismatch')
-            _inspect(stream, name[:-4], version, target, revision, candidate=policy)
-    print('Both targets passed offline preflight only. Redistribution and promotion are not authorized.')
+            _inspect(stream, name[:-4], version, platform, revision, candidate=policy)
+    scope = 'Both targets' if target is None else target
+    print(f'{scope} passed offline preflight only. Redistribution and promotion are not authorized.')
     return 0
 
 
@@ -202,16 +206,17 @@ if __name__ == '__main__':
     parser.add_argument('directory', type=Path, help='staging directory')
     parser.add_argument('version', help='independently verified exact stable version without v')
     parser.add_argument('revision', help='independently verified full Git commit')
-    parser.add_argument('--handoff', type=Path, action='append', help='private report outside the two-target directory')
+    parser.add_argument('--target', choices=TARGETS, action='append', help='review only this target (default: both)')
+    parser.add_argument('--handoff', type=Path, action='append', help='private report outside the staging directory')
     parser.add_argument('--report-sha256', action='append', help='independently authenticated digest of the exact report bytes')
     parser.add_argument('--expected-invocation', action='append', help='independently verified producer invocation')
     args = parser.parse_args()
-    options = (args.handoff, args.report_sha256, args.expected_invocation)
+    options = (args.target, args.handoff, args.report_sha256, args.expected_invocation)
     if any(value and len(value) != 1 for value in options):
         parser.error('repeated option')
     try:
         sys.exit(review(args.directory, args.version, args.revision,
-                        report=args.handoff and args.handoff[0],
+                        target=args.target and args.target[0], report=args.handoff and args.handoff[0],
                         report_sha256=args.report_sha256 and args.report_sha256[0],
                         invocation=args.expected_invocation and args.expected_invocation[0]))
     except Refusal as error:

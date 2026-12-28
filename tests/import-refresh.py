@@ -226,6 +226,34 @@ class Connection(ReleaseFixture):
         self.assertIn('withdrawn', self.invoke(ok=False, review=withdraw))
         self.assertEqual(before, self.snapshot())
 
+    def test_target_only_import_and_platform_withdrawal(self):
+        assets = self.client['targets']
+        other = next(target for target in assets if target != HOST_TARGET)
+        requests = self.stage / 'requests'
+        verified = self.home / 'verified'
+
+        def approve_only(target):
+            self.doc['sequence'] += 1
+            self.client['targets'] = {target: assets[target]}
+            self.sign()
+
+        approve_only(other)
+        downloads = requests.read_text().count('/client-v')
+        self.assertIn('withdrawn', self.invoke('import', ok=False))
+        self.assertEqual(requests.read_text().count('/client-v'), downloads)
+        self.assertFalse(self.entry.exists())
+        self.assertFalse(verified.exists())
+
+        approve_only(HOST_TARGET)
+        self.invoke('import')
+        verified.unlink()
+        before = self.snapshot()
+        self.issue([X], 8)
+        self.assertIn('withdrawn', self.invoke(ok=False, review=lambda: approve_only(other)))
+        self.assertEqual(requests.read_text().count('/client-v'), downloads + 1)
+        self.assertFalse(verified.exists())
+        self.assertEqual(self.snapshot(), before)
+
     def test_replacement_rotation_and_history(self):
         self.invoke('import')
         record = self.entry / 'deployment.json'

@@ -20,7 +20,9 @@ A signature authenticates the contents; it does not hide them.
   verification metadata requires the Deployment owner's disclosure approval.
 - A download is valid for one hour from issuance. Expiry prevents import, not
   continued use of a previously installed configuration.
-- Pin one exact approved Client version per Deployment, across both platforms.
+- Pin one exact Client version per Deployment, shared across platforms. This
+  pin does not approve either build. Import and refresh require the exact local
+  target in the signed [release catalogue](../releases-v1/README.md).
 - Coordinate the [Rust exporter](rust-proposal.md) and [Browser Profile download](browser-proposal.md)
   against this contract and the same fixtures. Neither proposal schedules a release.
 

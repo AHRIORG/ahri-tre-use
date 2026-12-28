@@ -231,6 +231,39 @@ class Install(ReleaseFixture):
         self.assertFalse(self.command.exists())
         self.assertIn('/client-v1.2.3/ahri-tre-1.2.3-' + HOST_TARGET + '.tar', (self.stage / 'requests').read_text())
 
+    def test_approve_host_then_add_other_target_without_moving_asset(self):
+        self.client['tag_layout'] = 'per-target'
+        other = MAC if HOST_TARGET == LINUX else LINUX
+        additional = self.client['targets'].pop(other)
+        self.cli('--apply', '--client', '1.2.3')
+        name = f'ahri-tre-1.2.3-{HOST_TARGET}.tar'
+        self.assertIn(f'/client-v1.2.3-{HOST_TARGET}/{name}', (self.stage / 'requests').read_text())
+        select = runpy.run_path(str(ROOT / 'install.py'))['select']
+        first = select(self.doc, HOST_TARGET, '1.2.3')
+        self.client['targets'][other] = additional
+        self.doc['sequence'] += 1
+        self.assertIn(name, self.cli('--client', '1.2.3'))
+        self.assertEqual(select(self.doc, HOST_TARGET, '1.2.3'), first)
+        self.assertEqual(select(self.doc, other, '1.2.3')[0], f'client-v1.2.3-{other}')
+
+    def test_target_withdrawal_prevents_download_and_rollback(self):
+        removed = self.client['targets'].pop(HOST_TARGET)
+        self.doc['sequence'] = 2
+        self.cli('--client', '1.2.3', error='withdrawn')
+        self.cli('--client', '1.2.3', '--apply', error='withdrawn')
+        self.client['targets'][HOST_TARGET] = removed
+        self.doc['sequence'] = 1
+        self.cli('--client', '1.2.3', '--apply', error='Old or conflicting')
+        self.assertNotIn('/client-v', (self.stage / 'requests').read_text())
+        self.assertFalse((self.home / 'called').exists())
+
+    def test_single_target_cannot_substitute_other_platform_bytes(self):
+        other = MAC if HOST_TARGET == LINUX else LINUX
+        host_asset = self.client['targets'][HOST_TARGET]
+        self.client['targets'] = {HOST_TARGET: dict(host_asset, sha256=self.client['targets'][other]['sha256'])}
+        self.cli('--apply', '--client', '1.2.3', error='SHA-256 mismatch')
+        self.assertFalse((self.home / 'called').exists())
+
     def test_other_platform(self):
         if HOST_TARGET == MAC:
             target, host, tools = LINUX, "'Linux', 'x86_64'", ('bwrap', 'sha256sum')
@@ -241,8 +274,9 @@ class Install(ReleaseFixture):
             if not shutil.which(tool, path=self.env['PATH']):
                 (self.stage / tool).symlink_to('/usr/bin/false')
         self.script.write_text(self.script.read_text().replace('platform.system(), platform.machine()', host))
+        self.client['targets'].pop(HOST_TARGET)
         self.cli('--apply', '--client', '1.2.3')
-        self.assertIn(target + '.tar', (self.stage / 'requests').read_text())
+        self.assertIn(f'/client-v1.2.3/ahri-tre-1.2.3-{target}.tar', (self.stage / 'requests').read_text())
 
     def test_refuse_archive(self):
         for case, error in [({'worker': True}, 'only the Client'), ({'escape': True}, 'archive path'),
@@ -325,7 +359,15 @@ echo changed > "$3/current/bin/ahri-tre"
         self.doc['url'] = 'https://example.invalid'
         self.cli(error='Unexpected catalogue fields')
         del self.doc['url']
-        del self.client['targets'][MAC]
+        for bad in ('latest', True, None, '../other'):
+            self.client['tag_layout'] = bad
+            self.cli(error='layout')
+        del self.client['tag_layout']
+        valid = self.client['targets']
+        for bad in ({}, None, [LINUX], {'other': valid[MAC]}, {**valid, 'other': valid[MAC]}):
+            self.client['targets'] = bad
+            self.cli(error='target')
+        self.client['targets'] = {MAC: dict(valid[MAC], revision='c' * 40)}
         self.cli(error='Unexpected catalogue fields')
 
     def test_exact_or_nothing(self):

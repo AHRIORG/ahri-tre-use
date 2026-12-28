@@ -127,9 +127,9 @@ class CandidateReview(unittest.TestCase):
                         workflow='AHRIORG/ahri-tre-rs/.github/workflows/workstation-client.yml',
                         invocation='PRIVATE-invocation', assets=[])
         self.files = {t: candidate_files(t, COMMIT) for t in (MAC, LINUX)}
-        self.write_pair()
+        self.write_assets()
 
-    def write_pair(self, change_sidecar=None):
+    def write_assets(self, change_sidecar=None):
         self.doc['assets'] = []
         release = dict(tag_name='v1.2.3', draft=False, prerelease=False, assets=[])
         for target, files in self.files.items():
@@ -176,6 +176,74 @@ class CandidateReview(unittest.TestCase):
     def reject_both(self):
         self.command(self.private, *self.arguments())
         self.command(self.flat)
+
+    def single_target(self, target):
+        self.files = {target: candidate_files(target, COMMIT)}
+        self.private = self.stage / target
+        self.flat = self.stage / ('published-' + target)
+        self.flat.mkdir()
+        self.write_assets()
+
+    def test_single_target_requires_explicit_selection_in_both_modes(self):
+        for target, other in ((LINUX, MAC), (MAC, LINUX)):
+            with self.subTest(target=target):
+                self.single_target(target)
+                for folder, args in ((self.private, self.arguments()), (self.flat, [])):
+                    result = self.command(folder, '--target', target, *args, success=True)
+                    self.assertIn(target, result.stdout)
+                    self.assertNotIn('Both targets', result.stdout)
+                    self.command(folder, *args)
+                    self.command(folder, '--target', other, *args)
+                    self.command(folder, '--target', 'PRIVATE', *args)
+                    self.command(folder, '--target', target, '--target', other, *args)
+
+    def test_single_target_handoff_requires_exact_report_and_directory(self):
+        args = ['--target', LINUX]
+        pair = json.dumps(self.doc).encode()
+        self.command(self.private, *args, *self.arguments())
+        self.single_target(LINUX)
+        self.command(self.private, *args, *self.arguments(pair))
+        handoff = self.arguments()
+        self.command(self.private, *args, *handoff[:-1], 'other-invocation')
+        self.report.write_bytes(self.report.read_bytes() + b' ')
+        self.command(self.private, *args, *handoff)
+        archive, sidecar = self.doc['assets']
+        for assets in ([archive], [archive, archive], [archive, sidecar, archive],
+                       [archive, dict(sidecar, name=sidecar['name'].replace(LINUX, MAC))]):
+            doc = json.dumps(dict(self.doc, assets=assets)).encode()
+            self.command(self.private, *args, *self.arguments(doc))
+        (self.private / ('workstation-' + MAC)).mkdir()
+        self.command(self.private, *args, *self.arguments())
+
+    def test_single_target_checks_sidecar_bytes_and_candidate(self):
+        self.single_target(MAC)
+        args = ['--target', MAC]
+
+        def reject():
+            self.command(self.private, *args, *self.arguments())
+            self.command(self.flat, *args)
+
+        self.write_assets(lambda s: s.replace(MAC, LINUX))
+        reject()
+        self.files[MAC] = candidate_files(MAC, COMMIT, override={'target': LINUX})
+        self.write_assets()
+        reject()
+        self.files[MAC] = candidate_files(MAC, COMMIT, override={'source_revision': 'c' * 40})
+        self.write_assets()
+        reject()
+        self.files[MAC] = candidate_files(MAC, COMMIT)
+        self.write_assets()
+        for folder, options in ((self.private, self.arguments()), (self.flat, [])):
+            for name in (row['name'] for row in self.doc['assets']):
+                path = (folder / ('workstation-' + MAC) if options else folder) / name
+                data = path.read_bytes()
+                path.write_bytes(b'!' + data[1:])
+                self.command(folder, *args, *options)
+                path.write_bytes(data)
+                if name.endswith('.sha256'):
+                    path.unlink()
+                    self.command(folder, *args, *options)
+                    path.write_bytes(data)
 
     def test_independent_inputs_and_no_staging_import(self):
         (self.stage / 'install.py').write_text('raise AssertionError("PRIVATE")')
@@ -259,14 +327,14 @@ class CandidateReview(unittest.TestCase):
             files = self.files[MAC]
             raw = files[SHARE + name]
             files[SHARE + name] = b'{"PRIVATE":0,"PRIVATE":0,' + raw[1:]
-            self.write_pair()
+            self.write_assets()
             self.reject_both()
             files[SHARE + name] = raw
 
     def test_sidecar_exact_bytes_even_with_matching_digests(self):
         for edit in (lambda s: s.replace('  ', ' '), lambda s: s.replace('\n', '\r\n'),
                      lambda s: s.replace(MAC, LINUX), lambda s: '0' * 64 + s[64:]):
-            self.write_pair(edit)
+            self.write_assets(edit)
             self.reject_both()
 
     def test_rehearsal_only_in_structural_api(self):
@@ -279,7 +347,7 @@ class CandidateReview(unittest.TestCase):
             else:
                 manifest['compatibility']['rehearsal'] = flag
             files[SHARE + 'manifest.json'] = json.dumps(manifest).encode()
-            self.write_pair()
+            self.write_assets()
             if flag is True:
                 inspection(self.flat / f'ahri-tre-1.2.3-{LINUX}.tar', '1.2.3', LINUX, COMMIT)
             self.reject_both()
@@ -305,7 +373,7 @@ class CandidateReview(unittest.TestCase):
                 doc = json.loads(original)
                 edit(doc)
                 files[SHARE + name] = json.dumps(doc).encode()
-                self.write_pair()
+                self.write_assets()
                 self.reject_both()
                 files[SHARE + name] = original
 
@@ -321,10 +389,10 @@ class CandidateReview(unittest.TestCase):
             with self.subTest(target=target, name=name):
                 files = self.files[target]
                 data = files.pop(name)
-                self.write_pair()
+                self.write_assets()
                 self.reject_both()
                 files[name] = b''
-                self.write_pair()
+                self.write_assets()
                 self.reject_both()
                 files[name] = data
 
