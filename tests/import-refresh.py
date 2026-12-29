@@ -218,6 +218,38 @@ class Connection(ReleaseFixture):
         self.assertFalse((self.home / 'verified').exists())
         self.assertFalse(self.entry.exists())
 
+    def check_catalogue_lifetime_limit(self, action):
+        state = self.base / 'catalogue.json'
+        requests = self.stage / 'requests'
+        before = self.snapshot() if action == 'refresh' else None
+        saved = state.read_bytes()
+        downloads = requests.read_text().count('/client-v')
+        self.doc['sequence'] += 1
+        self.doc['expires'] = self.doc['issued'] + 7_862_401
+        self.sign()
+        self.invoke(action, ok=False)
+        self.assertTrue(requests.read_text().endswith('catalogue-v1.json.sig\n'))
+        self.assertEqual(state.read_bytes(), saved)
+        self.assertEqual(requests.read_text().count('/client-v'), downloads)
+        if action == 'import':
+            self.assertFalse(self.entry.exists())
+        else:
+            self.assertEqual(self.snapshot(), before)
+
+        self.doc['expires'] -= 1
+        self.sign()
+        self.assertIn('Settings saved', self.invoke(action))
+        self.assertEqual(json.loads(state.read_bytes())[0], self.doc['sequence'])
+        self.assertEqual(requests.read_text().count('/client-v'), downloads + 1)
+
+    def test_catalogue_lifetime_limit_on_import(self):
+        self.check_catalogue_lifetime_limit('import')
+
+    def test_catalogue_lifetime_limit_on_refresh(self):
+        self.invoke('import')
+        self.issue([X], 8)
+        self.check_catalogue_lifetime_limit('refresh')
+
     def test_expired_review(self):
         requests = (self.stage / 'requests').read_bytes()
         output = self.invoke('import', review=(self.stage / 'later').touch, ok=False)

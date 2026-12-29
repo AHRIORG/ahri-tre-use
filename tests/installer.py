@@ -403,6 +403,27 @@ echo changed > "$3/current/bin/ahri-tre"
         self.cli('--client', '1.2.3', '--apply', error='Old or conflicting')
         self.assertFalse((self.home / 'called').exists())
 
+    def test_catalogue_lifetime_limit(self):
+        self.doc['expires'] = self.doc['issued'] + 7_862_401
+        self.cli('--apply', error='valid too long')
+        self.assertEqual(list(self.home.iterdir()), [])
+
+        self.doc['expires'] -= 1
+        self.assertIn('Preview only', self.cli())
+        self.cli('--apply')
+        self.cli('--apply', '--client', '1.2.3')
+        self.assertTrue(self.command.is_file())
+        self.assertTrue((self.home / 'called').exists())
+
+    def test_future_and_invalid_catalogue_times(self):
+        now = int(time.time())
+        self.doc.update(issued=now + 3600, expires=now + 7200)
+        self.cli(error='not yet valid')
+        self.doc.update(issued=now - 60, expires=now - 60)
+        self.cli(error='expired')
+        self.doc.update(expires=now + 3600.5)
+        self.cli(error='timestamps')
+
     def test_expiry(self):
         self.doc['expires'] = self.doc['issued'] + 1
         self.cli(error='expired')

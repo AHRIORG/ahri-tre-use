@@ -113,7 +113,7 @@ def catalogue(stage):
     require(doc['schema'] == 'ahri-tre.releases.v1', 'Unknown release catalogue.')
     require(all(type(doc[k]) is int for k in ('sequence', 'issued', 'expires')) and doc['sequence'] > 0,
             'Invalid catalogue sequence or timestamps.')
-    require(doc['issued'] <= time.time() < doc['expires'] <= doc['issued'] + 604800,
+    require(doc['issued'] <= time.time() < doc['expires'] <= doc['issued'] + 91 * 86_400,
             'Catalogue expired, not yet valid or valid too long. Check your clock.')
     tools = doc['workstation']
     fields(tools, 'revision asset')
