@@ -37,6 +37,24 @@ scripts-only catalogue (`clients: {}`) needs its own approved bootstrap, key
 custody, installer digest and unchanged script asset. It needs no Client
 and approves no Client or Deployment.
 
+## Catalogue lifetime and installer handoff
+
+Before issuing a catalogue valid for more than seven days, provide an immutable
+URL for the revised `install.py` and its **new SHA-256 through an independently
+authenticated channel**. Verify the exact bytes before running Python, even
+though the catalogue public key is unchanged. Use this installer for the first
+scripts installation: it copies itself into the installed tools for import and
+refresh. Do not rebuild the scripts or Client archives for this change.
+
+Older installers, including previously installed copies, reject lifetimes over
+seven days. Reapplying the same scripts archive does not overwrite a different
+embedded installer. Resolve any such conflict before rollout; do not edit the
+installed tree or reset sequence history.
+
+Choose the shortest practical validity period, at most 91 days (7,862,400
+seconds). Renew before expiry with a higher sequence. A machine that has not
+seen a withdrawal can still accept an older signed catalogue until it expires.
+
 ## Native Client candidates
 
 Use the [offline preflight](../tools/review-client-release.py) from a trusted

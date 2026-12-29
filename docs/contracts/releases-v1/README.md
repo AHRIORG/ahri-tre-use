@@ -45,7 +45,7 @@ UTF-8, one JSON object, no unknown or duplicate keys. See the
 | --- | --- |
 | `schema` | `ahri-tre.releases.v1` |
 | `sequence` | Positive integer, increasing for every new signed document, including renewals |
-| `issued`, `expires` | Integer Unix seconds, `issued <= now < expires`, lifetime at most seven days |
+| `issued`, `expires` | Integer Unix seconds, `issued <= now < expires`, `expires - issued <= 7862400` (at most 91 days) |
 | `workstation` | Reviewed public Git `revision` and one `asset` for both systems |
 | `clients` | Object keyed by exact numeric `MAJOR.MINOR.PATCH`, no `v` prefix. Empty is valid for scripts-only distribution. |
 | Each Client | One immutable producer `revision` for the version, `targets`, and optionally `tag_layout` |
@@ -60,9 +60,12 @@ then fails. Refuse a lower sequence or different bytes at the same sequence.
 Preview checks saved state without advancing it. Only a listed target is
 approved. To withdraw one platform, omit its target in a higher sequence;
 remove the version when no targets remain. **This is not immediate
-revocation:** a first-use or previously offline machine may see an older signed
-catalogue until it expires. A withdrawal does not uninstall software or change
-live access. Preserve sequence history across renewals and key rotations.
+revocation:** a first-use or previously offline machine that has not recorded
+the withdrawal can accept an older signed catalogue until its expiry, up to
+91 days after issuance. Use a shorter lifetime when a shorter withdrawal
+window is needed. Renew before expiry with a higher sequence. A withdrawal
+does not uninstall software or change live access. Preserve sequence history
+across renewals and key rotations.
 
 ## Immutable assets
 
@@ -126,8 +129,10 @@ currently tested only with synthetic inputs.
   launcher. The launcher invokes the real script by path so relative helpers
   still work. The archive contains the reviewed scripts, not `install.py`;
   the installer copies its own authenticated bytes into that tool tree for
-  later catalogue checks. Old releases stay on disk. Retry an interrupted download; never
-  overwrite an unrelated launcher. Run `tre-use doctor` after activation.
+  later catalogue checks by `tre-use import` and `refresh`. Both use the same
+  91-day maximum. The separate connection download still expires after one hour.
+  Old releases stay on disk. Retry an interrupted download; never overwrite an
+  unrelated launcher. Run `tre-use doctor` after activation.
 - **Client:** the proposed producer-owned `install.sh --role client ABSOLUTE_PREFIX`
   owns registration, any foreground elevation, receipts, idempotent reuse and
   recovery. Before installer or import verification code runs, check the
