@@ -1,5 +1,7 @@
 # Decide what to share with an agent
 
+In a [shared native Session](shared.md), the agent acts with your CLI authority. The native protocol determines what reaches your workspace. You and the agent can use the full metadata returned for either classification. Direct queries require authorized Low-risk dependencies throughout; even aggregate results over High-risk inputs cannot be returned directly. Changes in permission or classification apply to new admissions, not an already admitted snapshot or an existing copy.
+
 **The Study custodian controls data disclosure through classification.** If you are authorized to access Low-risk data, you may share it with an agent, including one using an external AI provider. No separate agent-specific approval is required. To withhold data from agents, the Study custodian classifies it as High-risk.
 
 ## Follow the data, not the tool

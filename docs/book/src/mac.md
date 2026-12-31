@@ -1,6 +1,6 @@
 # Apple Silicon Mac
 
-**Offline preparation only.** The first signed catalogue has no Apple Silicon Client. A successful tool check does not change that. For live work ask IT for an approved workstation; do not install a Linux or unofficial Mac package. On Windows, follow [Windows with WSL2](wsl.md) instead.
+**Offline preparation only.** Native Client qualification would not by itself establish [shared agent](shared.md) acceptance on Apple Silicon. The first signed catalogue has no Apple Silicon Client. A successful tool check does not change that. For live work ask IT for an approved workstation; do not install a Linux or unofficial Mac package. On Windows, follow [Windows with WSL2](wsl.md) instead.
 
 ## Open a Bash terminal
 

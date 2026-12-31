@@ -1,5 +1,7 @@
 # Open a shell and a Session
 
+For an agent or several independent processes in your project directory, see [shared native Sessions](shared.md) instead. An isolated shell cannot attach to a host login.
+
 Use a shell when several commands need the same login. **You own cleanup.** If you only want to test the connection, [run `qualify`](qualify.md) instead.
 
 ## 1. Select a Deployment

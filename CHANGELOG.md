@@ -4,6 +4,8 @@ Versions cover the workstation tools and handbook, not the native Client or Depl
 
 ## Unreleased
 
+- Add experimental registered-host `connect`, `session status`, `exec` and `disconnect` with a shared researcher and agent Session. No live target is qualified by the local tests.
+
 - Add `tre-use install-skill` to install optional AHRI-TRE agent instructions in a project workspace.
 
 - Clarify WSL2 prerequisites, Profile handoff, permitted Study work and

@@ -97,10 +97,12 @@ These folders are a convention. Nothing is automatically imported, exported or m
     <div class="workstation-link"><span>Sign in yourself</span><span class="workstation-arrow" aria-hidden="true"></span><span>Receive authorized results</span></div>
     <div class="workstation-box"><strong>Deployment</strong><span>Trusted runtime checks permissions</span><span>Session in one Datastore</span></div>
   </div>
-  <figcaption>The agent helps you prepare work. The Client connects to the Deployment under your identity. An agent does not get a separate grant of access.</figcaption>
+  <figcaption>The agent can prepare work and, in a shared native Session, execute it. The Client connects to the Deployment under your identity. An agent does not get a separate grant of access.</figcaption>
 </figure>
 
 The **agent harness** is the application you start in your workspace. It may send prompts and tool results to an external model. Starting it here helps it find the project; it does not restrict its access to this folder. A **skill** gives the agent reusable instructions. Project instructions in `AGENTS.md` can describe local conventions. Neither enforces access rules.
+
+For independent CLI calls, follow [Work in a shared native Session](shared.md). This host route uses the actual project directory.
 
 On **WSL**, isolated Client workflows run in a temporary environment. A file the agent can see on your computer may not be visible to the Client. Passing a path alone does not transfer the file. In the **macOS development** route, workflows use a registered Client and check that it is idle. Don't assume the WSL isolation applies there. On either system, use only supported transfer procedures. You don't need a local copy of a High-risk Dataset to [prepare a transformation](transformation.md).
 

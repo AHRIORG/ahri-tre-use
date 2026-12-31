@@ -1,5 +1,9 @@
 # Deployment connection package v1 — workstation agreement
 
+The [shared host route](../shared-workspace.md) uses this inventory after verification.
+Import and refresh do not establish a Runtime login. Disconnect before changing
+settings or Client installations; no Session reference belongs in the handoff.
+
 **Development agreement; cross-project qualification pending.** Personalised
 Browser downloads are mandatory for the upcoming v0.19.1 release, with separate
 site opt-in. They are unavailable in v0.19.0: use

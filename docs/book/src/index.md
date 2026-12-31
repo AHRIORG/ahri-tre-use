@@ -10,6 +10,8 @@ A Trusted Research Environment (TRE) lets you work with research data under the 
 
 ## Workstation setup
 
+For agent-led work, see the experimental [shared native Session](shared.md) after setting up the Client and Deployment.
+
 Coming from **Profile**? Keep the Browser tab open. To return, switch back to your institution’s Browser and choose **Signed-in account → Profile**. If help there is text only, open the handbook supplied by your site separately. You can start here without a selected Datastore, a Study or a download. If you just received a decision, [read the outcome](access.md#after-approval) and [check current permissions](access.md#current-permissions).
 
 | What you have | Where to go next |

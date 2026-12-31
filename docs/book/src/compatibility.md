@@ -1,5 +1,7 @@
 # Platform compatibility
 
+**Shared-workspace agent CLI:** required for v0.19.1, experimental and not yet qualified on any target. Freehand on WSL2 AMD64 is the first proposed combination. [Shared mode](shared.md) uses the registered host Client, not the temporary WSL home described below.
+
 **For live work, check approval before installing.** The first signed catalogue lists Linux Client **0.19.0** for WSL2 AMD64 only. Apple Silicon is being prepared for separate acceptance. You can still [browse and request access](access.md) or prepare a project without a Client.
 
 | | [Windows with WSL2](wsl.md) | [Apple Silicon Mac](mac.md) |

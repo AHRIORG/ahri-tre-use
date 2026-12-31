@@ -57,11 +57,13 @@ Before approving a write, review these items together:
 
 > **Important:** The native Client's [global `--source-file` option](https://ahriorg.github.io/ahri-tre-rs/stable/book/cli/manual.html#code-provenance) identifies the source for provenance. It does **not** read that file as the SQL to execute or check that it matches `--sql`. A `committed` label alone is not proof of that match. Verify the actual request against the approved revision. If you can't establish the source, stop before submitting governed work.
 
-A host path or a copied SQL file alone won't preserve Git identity inside the current WSL isolation. Don't expose your whole project or `.git` directory to work around this. Use an approved procedure that preserves source identity, or stop after preparing the plan.
+A host path or a copied SQL file alone won't preserve Git identity inside an isolated WSL workflow. Don't expose your whole project or `.git` directory to work around this. Use an approved procedure that preserves source identity, or stop after preparing the plan.
 
 ## 3. Understand execution and verification
 
 **Available in the native Client:** `ahri-tre dataset transform` accepts bounded SQL over one or more declared Dataset inputs and creates one output Dataset version per call. It is not a general Python or R executor. It receives SQL, not a request to fetch a Git repository. In an authorized Session, `ahri-tre transformation list` reads transformation records; it does not execute code.
+
+In a [shared native Session](shared.md), the Client runs directly in the Git workspace. For an authorized write, supply `--source-file` and the corresponding `--sql` text, explicit `--study` for the Output Study and `--inputs` with pinned versions. See [an example](automation.md#shared-workspace-examples). The transform is synchronous, not a pollable Operation. Check the returned registration and lineage, not rows.
 
 **Planned for the workstation:** automatic validation of committed source, a reviewable plan and submission bound to that plan. This example ends at preparation. It does not submit a transformation. Consult the [native CLI manual](https://ahriorg.github.io/ahri-tre-rs/stable/book/cli/dataset.html) matching your release before using the native workflow.
 
