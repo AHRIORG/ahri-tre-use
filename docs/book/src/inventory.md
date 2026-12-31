@@ -12,6 +12,8 @@ Your **inventory** is a private address book on this computer. Use one entry per
 | I need to update settings | [Update a manual entry](#correct-or-update-manual-settings) or [refresh a signed entry](#refresh-settings). Never convert one into the other. |
 | A change failed or was interrupted | [Recover your settings](help.md#configuration-recovery) before trying again. |
 
+Personalised downloads are required for the upcoming **v0.19.1** release. That does not make them available on v0.19.0 or enable them at every site. [Check site and platform support](compatibility.md#workstation-and-client-versions) first.
+
 ## Use an existing entry first
 
 In a private Bash terminal outside any TRE shell, [choose your trusted command](handoff.md#choose-your-command). `"$TRE_USE"` runs that exact command. If you have any signed entries, use the approved installer launcher for **all** entries. Older scripts such as the v0.1.0 source checkout cannot read signed records and can fail the entire listing.
@@ -40,13 +42,13 @@ The examples below use `example`. Substitute your own name throughout. There is 
 
 ## Administrator settings
 
-**Use this route for v0.19.0.** No personal download, signed import, installer-managed tools or Client upgrade is required just to create a manual entry. A [trusted checkout or installed command](handoff.md) and an [approved Client](client.md) are suitable. Check for an [existing entry](#use-an-existing-entry-first) first.
+**Use this route for v0.19.0.** No personal download, signed import, installer-managed tools or Client upgrade is required just to create a manual entry. A [trusted checkout or installed command](handoff.md) and an [approved Client](client.md) are suitable. Already have tools? Check for an [existing entry](#use-an-existing-entry-first) first.
 
-If no download is offered, that alone says nothing about your permissions. Ask your institution's TRE support team through its approved channel:
+If no download is offered, that alone says nothing about your permissions. For an existing signed entry, keep it intact and [check service availability](help.md#configuration-recovery) instead of adding a manual entry. Ask your institution's TRE support team through its approved channel:
 
 > Where can I obtain the current generated `client.toml` and independently verify its SHA-256, Deployment UUID and Runtime address? Please confirm the approved Client version for my computer, Datastore names, keys, UUIDs and permitted Execution profiles, and the network and sign-in instructions.
 
-You don't need SSH, a developer account or administrative access to the TRE. [Keep support requests private](help.md#ask-for-help-safely).
+If you have no tools yet, [check your platform](compatibility.md), [choose the tools](handoff.md) and [confirm your Client](client.md) before copying settings. Your administrator can consult the [system integrator handoff](https://ahriorg.github.io/ahri-tre-rs/stable/book/system-integrator/client-handoff.html). You don't need SSH, a developer account or administrative access to the TRE. [Keep support requests private](help.md#ask-for-help-safely).
 
 ### What you need
 
@@ -70,16 +72,23 @@ For manual settings the site supplies everything except your local name and work
 
 For a **new manual entry only**. Finish active work before changing settings. [Confirm your trusted Client](client.md#check-the-installation) and note the physical directory containing `bin/` and the exact version. Use your own Linux home in WSL2. Keep settings outside projects, Git, shared folders and the tools checkout.
 
-1. Create an unused private folder (for example, `mkdir -m 700 "$HOME/TRE settings"`). Put the unchanged `client.toml` there. Substitute the actual location below. Double quotes keep spaces in a path together and let Bash expand `$HOME`. Run one step at a time; stop on any error.
+1. Create an unused private folder (for example, `mkdir -m 700 "$HOME/TRE settings"`). Put the unchanged `client.toml` there. If the original is in Windows Downloads, use its actual Windows path and copy into the **new** Linux folder without overwriting anything:
+
+   ```bash
+   original=$(wslpath -u 'C:\Users\Example User\Downloads\client.toml')
+   (umask 077; set -C; cat "$original" > "$HOME/TRE settings/client.toml")
+   ```
+
+   If your administrator already placed the file in your Linux home, skip that copy. Substitute the actual Linux location below. Double quotes keep spaces in a path together and let Bash expand `$HOME`. Run one step at a time; stop on any error.
 
    ```bash
    source_file="$HOME/TRE settings/client.toml"
    sha256sum "$source_file"
    ```
 
-   On a Mac the equivalent checksum command is `shasum -a 256 "$source_file"`; this does not imply [Client approval](compatibility.md). Compare the entire checksum with the independently supplied value. Open the file read-only and check the Deployment ID and Runtime address. If they differ, stop. Don't use a new checksum from a suspect file as your expectation.
+   On a Mac the equivalent checksum command is `shasum -a 256 "$source_file"`; this does not imply [Client approval](compatibility.md). Compare the entire checksum with the independently supplied value. Read the file privately with `less "$source_file"` (press `q` to leave) or a read-only editor. Compare `deployment_id` and `trusted_runtime_origin` with the independent details. If they differ, stop. Don't use a new checksum from a suspect file as your expectation.
 
-2. Use a local plain-text editor to prepare `deployment.json` in the same private folder. Replace **all** example values as described below. Check the file isn't named `deployment.json.txt`. Check the JSON syntax and manual format number:
+2. Use a local plain-text editor to prepare `deployment.json` in the same private folder. For example, if installed, `nano "$HOME/TRE settings/deployment.json"` opens the file in WSL2. Paste the [manual template](#configuration-reference), replace **all** example values, then press Ctrl+O, Enter and Ctrl+X. Check the file isn't named `deployment.json.txt`. Check the JSON syntax and manual format number:
 
    ```bash
    record="$HOME/TRE settings/deployment.json"
@@ -127,7 +136,7 @@ For a Client-only entry, use this structure in a plain-text editor. Replace the 
 
 - `deployment_id` and each Datastore `id` are lowercase UUIDs. The Deployment ID must match the original `client.toml`.
 - `client.root` is the physical absolute directory **containing** `bin/`, not the executable, a `~` path or an unverified location. `version` has no leading `v`. The hash is 64 lowercase hexadecimal characters.
-- Each Datastore needs a distinct key and ID and at least one approved profile. A profile name can occur only once across the entry. `description` is optional. Unknown fields are rejected.
+- Each Datastore needs a distinct key and ID and at least one approved profile. A profile name can occur only once across the entry. Use keys and profiles without spaces, control characters or a leading hyphen. Keep Browser display names out of manual records. `description` is optional. Unknown fields are rejected.
 - For administration, you can add [console settings](status.md) or use an administration-only entry. At least one of `client` and `server` is required.
 
 **Next:** [Verify the local configuration](check.md). No logout is needed.
@@ -144,7 +153,7 @@ If you can't confirm which copy is correct, stop and [ask support](help.md#ask-f
 
 ## Import settings
 
-**Conditional development only — not approved for v0.19.0.** Use this for a **new** Deployment on this computer only when your site explicitly approves personal downloads and the software combination. Otherwise use [administrator settings](#administrator-settings). A visible button or a working command isn't approval. Never use a preview sample or test fixture.
+**Conditional development only — not available for v0.19.0.** [Check the upcoming v0.19.1 requirements](compatibility.md#workstation-and-client-versions). Use this for a **new** Deployment on this computer only when your site explicitly approves personal downloads and the software combination. Otherwise use [administrator settings](#administrator-settings). A visible button or a working command isn't approval. Never use a preview sample or test fixture.
 
 **Already downloaded `workstation.tre`?** Keep it private. You have **one hour from issue** to finish verification and save, not one hour from opening it. If you need more time, obtain a fresh file. Neither import nor refresh installs software, signs you in, opens a Session or grants access.
 
@@ -160,7 +169,7 @@ If you can't confirm which copy is correct, stop and [ask support](help.md#ask-f
 
 ## Refresh settings
 
-**Conditional development only — not approved for v0.19.0.** Use this to update a previously **imported** entry for the same Deployment, for example to add a Datastore. No routine refresh is required when the download expires. A manual entry has no verified issuer or selection history; [update it manually](#correct-or-update-manual-settings) instead. For another Deployment use [import](#import-settings) with a different name.
+**Conditional development only — not available for v0.19.0.** [Check the upcoming v0.19.1 requirements](compatibility.md#workstation-and-client-versions). Use this to update a previously **imported** entry for the same Deployment, for example to add a Datastore. No routine refresh is required when the download expires. A manual entry has no verified issuer or selection history; [update it manually](#correct-or-update-manual-settings) instead. For another Deployment use [import](#import-settings) with a different name.
 
 1. [Inspect your entry](#use-an-existing-entry-first). Confirm `schema_version` **2**, the original Browser origin, Deployment ID and current selection. If the issuer or identity must change, or either saved file is damaged, stop for [separate recovery](help.md#configuration-recovery). Refresh isn't a repair or site transfer.
 2. [Prepare and download again](#get-a-private-download). Finish active work first. Select **everything you want to keep**, not just additions. For example, if you have visits and labs and select only labs, visits will be removed from this computer's entry. This doesn't revoke access at the site.
@@ -180,6 +189,7 @@ A physical Client change matters even at the same version: the saved entry point
 
 ### Before downloading
 
+- Ask the site for its independently confirmed Browser HTTPS origin and the expected [review details](#review-and-save), including the signer, revision, bootstrap fingerprint and Datastore bindings. Don’t send support a download or identifiers.
 - [Check the signed settings prerequisites](handoff.md#signed-settings-prerequisites), including isolated Python dependencies. Select the authenticated installer's launcher, not a checkout. The shortcut below invokes the same command as bare `tre-use` only if that name resolves to this launcher.
 
   ```bash
@@ -194,10 +204,12 @@ A physical Client change matters even at the same version: the saved entry point
 
 ### In the Browser
 
-1. [Sign in](access.md#sign-in-to-the-browser). Open **Signed-in account → Profile**, verify your ORCID iD and open **Workstation configuration**. Compare the displayed Browser HTTPS origin with the address your site provided independently. No selected Datastore is needed. If unavailable, [check the site options](help.md#configuration-recovery).
+1. [Sign in](access.md#sign-in-to-the-browser). Open **Signed-in account → Profile**, verify your ORCID iD and open **Workstation configuration**. Compare the displayed Browser HTTPS origin with the address your site provided independently. No selected Datastore is needed. Personalised downloads require an approved, enabled site. Eligibility depends on current Datastore admission, site policy, readiness and an allowed profile, not a minimum number of Studies. If unavailable, [check the site options](help.md#configuration-recovery).
 2. Select **1–128** eligible Datastores for this Deployment. For identical names, compare the displayed UUIDs with the site team. Don't guess by order. This selection doesn't switch the Datastore you're browsing.
 3. The offer expires after **120 seconds**. Download can pause a little earlier. Choose **Refresh choices** when prompted. Checks survive only if the login, revision and every selected ID and label still match. Review the selection and count again. This button doesn't download a file or refresh your inventory.
-4. Press **Download workstation configuration** once. The service rechecks each selected Datastore separately. A denial at any final check rejects the whole selection; a later withdrawal may not stop delivery. A file is not proof of current admission. **Download started** means check Downloads, not that a file was saved. Sign out of the Browser when finished.
+4. Press **Download workstation configuration** once. The service rechecks each selected Datastore separately. A denial at any final check rejects the whole selection; a later withdrawal may not stop delivery. A file is not proof of current admission. **Download started** means check Downloads, not that a file was saved. If the Browser labels it a preview sample, delete it without importing. Sign out of the Browser when finished.
+
+Choosing **Cancel**, navigating away or signing out discards pending choices, not files already saved.
 
 ### Locate the file
 
@@ -218,7 +230,7 @@ file="$private_dir/workstation.tre"
 file="$HOME/Downloads/workstation.tre"
 ```
 
-In either case, keep the double quotes around `"$file"` so a space doesn't split the name. Use a regular file owned by you, not a link. Keep the same terminal open. Complete [first import](#import-settings) or [refresh](#refresh-settings) within **one hour of issue**. Expiry does not end a Session or expire installed settings or permissions.
+In either case, keep the double quotes around `"$file"` so a space doesn't split the name. Use a regular file owned by you, not a link. The file and parent folders must not be reached through symbolic links. Keep the same terminal open. Complete [first import](#import-settings) or [refresh](#refresh-settings) within **one hour of issue**. Expiry does not end a Session or expire installed settings or permissions.
 
 ## Review and save
 

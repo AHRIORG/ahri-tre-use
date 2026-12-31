@@ -41,12 +41,14 @@ def check_settings_examples(text):
     }
     for heading, example in expected.items():
         section = by_heading.get(heading, '')
-        if 'conditional development' not in section.lower():
+        if 'conditional development' not in section.lower() or 'v0.19.0' not in section:
             raise SystemExit(f'Missing development boundary: {heading}')
         commands = [block.strip() for block in re.findall(r'```bash\n(.*?)```', section, re.S)]
         if commands != [example]:
             raise SystemExit(f'Check signed command and synthetic origin: {heading}')
     manual = by_heading.get('Administrator settings', '')
+    if 'v0.19.0' not in manual or 'v0.19.1' not in text:
+        raise SystemExit('Distinguish the administrator baseline from upcoming downloads.')
     records = re.findall(r'```json\n(.*?)```', manual, re.S)
     if not records or any(json.loads(record).get('schema_version') != 1 for record in records):
         raise SystemExit('Expected a manual v1 inventory example.')
@@ -79,8 +81,12 @@ def check_sources(home):
         for block in re.findall(r'```json\n(.*?)```', text, re.S):
             (entry / 'deployment.json').write_text(block)
             # The real inventory parser can validate each example without a Client.
-            subprocess.run([ROOT / 'scripts/tre-use', 'list'], check=True,
-                           env={**os.environ, 'HOME': str(home)}, stdout=subprocess.DEVNULL)
+            listing = subprocess.check_output([ROOT / 'scripts/tre-use', 'list'], text=True,
+                                              env={**os.environ, 'HOME': str(home)})
+            if CURRENT_BOOK and path == SRC / 'inventory.md':
+                examples = re.findall(r'```text\n(.*?)```', (SRC / 'check.md').read_text(), re.S)
+                if not any(listing.split() == example.split() for example in examples):
+                    raise SystemExit('Check the list output against the manual inventory example.')
     return chapters
 
 
@@ -108,7 +114,7 @@ def check_output(site, chapters):
     # internal links must not silently break Profile or approval guidance.
     # Production can be built from a tag that predates these destinations.
     if CURRENT_BOOK:
-        for destination in (
+        destinations = (
             'index.html#workstation-setup',
             'access.html#after-approval',
             'access.html#current-permissions',
@@ -116,11 +122,25 @@ def check_output(site, chapters):
             'inventory.html#import-settings',
             'inventory.html#refresh-settings',
             'help.html#configuration-recovery',
-        ):
+        )
+        for destination in destinations:
             chapter, anchor = destination.split('#')
             page = pages.get(site / chapter)
             if page is None or anchor not in page.ids:
                 raise SystemExit(f'Missing Browser destination: {destination}')
+        # Arrival isn't enough: keep the setup choices and the way back to
+        # current permissions reachable even if other chapter links change.
+        for chapter, targets in {
+            'index.html': destinations[1:],
+            'access.html': (destinations[0], 'shell.html#choose-permitted-work'),
+            'inventory.html': ('check.html', 'qualify.html'),
+            'qualify.html': ('shell.html', 'automation.html#list-visible-studies-once'),
+            'shell.html': ('cleanup.html',),
+            'cleanup.html': ('access.html#current-permissions',),
+        }.items():
+            for target in targets:
+                if target not in pages[site / chapter].links:
+                    raise SystemExit(f'Missing researcher route: {chapter} → {target}')
     check_public(next(site.glob('searchindex-*.js')))
     for path, page in pages.items():
         for link in page.links:

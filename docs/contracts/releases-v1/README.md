@@ -1,7 +1,10 @@
 # Public release catalogue v1
 
-**Proposed distribution contract, not a live release channel.** The
-[installer prototype](../../../install.py) pins the catalogue verification
+**Distribution contract, not proof of current availability.** The first
+[signed catalogue](../../../releases/catalogue-v1.json) lists only Linux Client
+0.19.0 for WSL2 AMD64. Require a fresh verified selection for the exact target;
+a committed snapshot is not installation authority. The
+[installer](../../../install.py) pins the catalogue verification
 public key. The pin alone does not approve a catalogue, Client or connection. The
 [example](catalogue.example.json) is synthetic, expired and deliberately unsigned.
 Do not publish it or use it as an allowlist.
@@ -121,8 +124,7 @@ Unlike `--check`, preview and apply request a catalogue and fail closed
 without a valid signature. After bootstrap and catalogue approval,
 `python3 -I install.py` previews the scripts; `--client VERSION` selects only the exact native Client.
 `--apply` explicitly authorizes that operation using the current catalogue.
-Preview is not a reservation: the catalogue is fetched again. These paths are
-currently tested only with synthetic inputs.
+Preview is not a reservation: the catalogue is fetched again. The offline tests use synthetic inputs.
 
 - **Scripts:** stage under `~/.local/share/ahri-tre-use/installer`, use a
   digest-named tree and atomically replace only the managed `~/.local/bin/tre-use`
@@ -133,7 +135,7 @@ currently tested only with synthetic inputs.
   91-day maximum. The separate connection download still expires after one hour.
   Old releases stay on disk. Retry an interrupted download; never overwrite an
   unrelated launcher. Run `tre-use doctor` after activation.
-- **Client:** the proposed producer-owned `install.sh --role client ABSOLUTE_PREFIX`
+- **Client:** the producer-owned `install.sh --role client ABSOLUTE_PREFIX`
   owns registration, any foreground elevation, receipts, idempotent reuse and
   recovery. Before installer or import verification code runs, check the
   catalogue-authenticated archive for non-rehearsal Client identity, ABI 2,

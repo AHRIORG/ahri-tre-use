@@ -23,8 +23,8 @@
 
 # Work and sign out
 
-- [Open a shell and a Session](shell.md)
-- [Close a Session and exit](cleanup.md)
+- [Open a Session and inspect permitted work](shell.md)
+- [Close a Session and sign out](cleanup.md)
 - [Run a command or workflow](automation.md)
 - [Decide what to share with an agent](disclosure.md)
 - [Work with an AI agent](agent.md)

@@ -19,7 +19,13 @@ The first signed catalogue lists Linux Client 0.19.0 for WSL2 AMD64, not
 Apple Silicon. A public clone can support manual workflows but isn't the
 [verified installer route](docs/book/src/handoff.md). For v0.19.0 use
 [administrator settings](docs/book/src/inventory.md#administrator-settings),
-not a personal Browser download. Neither software nor settings grant access.
+not a personal Browser download. Personalised downloads are **required for
+the upcoming v0.19.1 release**, not available on v0.19.0. Each site must
+separately approve and enable them. Neither software nor settings grant access.
+
+The tagged v0.1.0 handbook predates the Profile destinations and signed
+commands. If a link opens the wrong section or the editions differ, ask for
+the matching approved instructions; don't switch channels to enable a feature.
 
 ## Workstation versions
 

@@ -7,7 +7,7 @@
 | Terminal | Linux inside WSL2 on 64-bit Intel or AMD | Native Terminal, not Rosetta |
 | `uname -sm` | `Linux x86_64` | `Darwin arm64` |
 | First catalogue | `x86_64-unknown-linux-gnu` | No approved target |
-| Local checks | Bubblewrap must create isolated environments | Offline preparation only; native registration and idle checks are development guidance |
+| Local checks | Standalone installation needs active systemd and temporary `/run`; Bubblewrap must create isolated environments | Offline preparation only; native registration and idle checks are development guidance |
 
 A matching processor or successful dependency check is not approval. These steps don't cover native Windows, Windows on Arm or Intel Macs. For an unsupported computer ask IT about an approved workstation. Research tasks don't need SSH or a TRE administrator account.
 
@@ -18,6 +18,9 @@ A matching processor or successful dependency check is not approval. These steps
 - For a new standalone installation, require both the site's exact approved Client and a current signed catalogue entry for that version **and** platform. Never select a version from a sample or a file alone.
 - [Inspect existing software](client.md#find-an-existing-client) before downloading anything. Withdrawal does not remove installed software. If approval is uncertain, stop and confirm with your site before use.
 - For v0.19.0, use [administrator settings](inventory.md#administrator-settings). Personal Browser downloads are disabled and unqualified. Newer script commands don't enable them.
+- Personalised Browser downloads are a **mandatory v0.19.1 release requirement**, not an automatic site upgrade. They still require site approval and enablement, a matching Browser and tools, and the exact approved Client target. Keep administrator settings available, including for returning manual users.
+
+The tagged **Production v0.1.0** book lacks the new Profile sections. A **Development v0.1.0** title can cover different commands. If a link lands at the top instead of the named section, instructions disagree, or the site hasn't confirmed the edition, [ask for the matching guide](help.md#ask-for-help-safely). Don't switch to Development to bypass missing support.
 
 ## WSL2: temporary files and sign-out
 
@@ -27,4 +30,4 @@ Each `shell`, `run`, `qualify` or `workflow` gets a temporary home folder. Your 
 
 ## macOS: use one Client at a time
 
-**Development only.** Finish and [clean up](cleanup.md) one account and Deployment before starting another, including in other terminals. `qualify`, `workflow`, `shell` and `run` use a lock to prevent overlapping tasks. Other native Client programs may not respect that lock. If it is busy, return to the original terminal. Never delete the lock to force entry.
+**Development only.** Unlike WSL2, native commands share your usual home, registration and Client state across terminals. Exiting a shell need not clear credentials or stop a daemon. Finish and [clean up](cleanup.md) one account and Deployment before starting another, including in other terminals. `qualify`, `workflow`, `shell` and `run` use a lock to prevent overlapping tasks. Other native Client programs may not respect that lock. If it is busy, return to the original terminal. Never delete the lock to force entry.

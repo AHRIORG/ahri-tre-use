@@ -25,9 +25,21 @@ If tools are missing on Ubuntu, and you are allowed to install software, run:
 
 ```bash
 sudo apt update
-sudo apt install bash gawk jq tar coreutils ca-certificates bubblewrap python3 curl openssl
+sudo apt install bash gawk jq tar coreutils ca-certificates bubblewrap python3 curl openssl util-linux
 ```
 
 Review the package list before confirming. Repeat the tool check afterwards. If you need Git for a checkout, ask IT or install the `git` package too. If installation is blocked or Python is too old, ask IT for an approved environment. Run the remaining steps as your ordinary user, without `sudo`.
+
+## Before a standalone Client installation
+
+The native installer needs systemd running and `/run` on temporary storage to prepare the private credential directory. Check inside WSL2:
+
+```bash
+command -v systemd-tmpfiles findmnt
+test -d /run/systemd/system && echo 'systemd active'
+findmnt -n -o FSTYPE --target /run
+```
+
+Expect two paths, `systemd active`, then `tmpfs`. If not, stop and ask IT about [systemd in WSL](https://learn.microsoft.com/windows/wsl/systemd) and temporary storage. Don't create the directories yourself. Neither `install.py --check` nor `tre-use doctor` proves this setup.
 
 **Next:** [Prepare a project](workspace.md#start-a-project-today) or [choose your tools](handoff.md). A tool path alone does not prove that isolation works: run [doctor](handoff.md#check-workstation-readiness) before connecting.

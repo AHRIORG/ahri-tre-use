@@ -4,9 +4,9 @@ Choose `qualify` for a yes/no connection test. It checks whether your account ca
 
 ## Prepare for sign-in
 
-1. [Check this computer](check.md). Confirm the Deployment, [Datastore key](inventory.md#what-is-a-datastore-key) and approved profile. Use an idle Client. Confirm [platform approval](compatibility.md) before proceeding.
+1. [Check this computer](check.md). Confirm the Deployment, [Datastore key](inventory.md#what-is-a-datastore-key) and approved profile. Finish other Client work first. Use one workflow at a time, even across terminals. [WSL2 starts fresh; native Mac state is shared](compatibility.md#wsl2-temporary-files-and-sign-out). Confirm [platform approval](compatibility.md) before proceeding.
 2. Join the approved network or VPN. Use the published addresses for the Trusted runtime and the sign-in callback (the page your browser returns to after ORCID). Both must be reachable with trusted certificates. `tre-use` does not configure DNS, a tunnel or browser trust.
-3. Have a private browser and terminal ready. Use the approved ORCID provider and account. Being signed into the TRE Browser does not sign in this Client.
+3. Have a private browser and terminal ready. Use the approved ORCID provider and account. Use the same identity as for your Browser approval. Being signed into the TRE Browser does not sign in this Client. The browser can be on Windows; the callback goes to the site, not a local WSL listener.
 
 ### Browser trust on macOS
 
@@ -15,6 +15,8 @@ Choose `qualify` for a yes/no connection test. It checks whether your account ca
 The Client checks the Trusted runtime separately using the certificates in `client.toml`. If the browser warns about a certificate, stop. Check the network, hostname and your organization's published trust instructions. Never accept an unknown certificate or bypass the warning.
 
 ## Run the check
+
+**Several Datastores?** [Inspect the saved records](inventory.md#use-an-existing-entry-first) privately. Match the intended UUID first, then take the key and profile from that same record. For example, if `labs` has `labs-read` and `research` has `research-standard`, use `labs` with `labs-read` for laboratory work. Changing **Current Datastore** in the Browser does not select it here. Verify each separately, finishing one before starting another.
 
 Use the local name and [configured key](inventory.md#what-is-a-datastore-key), not a display name or UUID. Choose **one** command. With exactly one approved profile:
 

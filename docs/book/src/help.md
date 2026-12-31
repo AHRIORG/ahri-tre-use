@@ -16,9 +16,9 @@ For all cases, if the next step is unclear or doesn't work, [ask for help safely
 
 | What you see | What to do |
 | --- | --- |
-| No download action | This doesn't establish a denial. Use the site's [administrator route](inventory.md#administrator-settings). Don't ask for privileged access. |
+| No download action | This doesn't establish a denial. A disabled service can remove the action while setup help remains. For a new manual setup use the site's [administrator route](inventory.md#administrator-settings). For a signed entry, keep it intact and ask about service availability; don’t replace it manually. Don't ask for privileged access. |
 | No eligible Datastores | The service returned an empty offer. Check the account and [current permissions](access.md#current-permissions); ask about admission, profiles and site eligibility. Keep existing settings. |
-| Temporarily unavailable or too many requests | Wait for the service or indicated delay. Use **Refresh session** when offered, or reload choices manually when ready. Don't keep opening tabs. |
+| Temporarily unavailable or too many requests | Wait for the service or ready announcement. There is no automatic retry; closing tabs won’t immediately release offers. Use **Refresh session** when offered, or reload choices manually when ready. Don't keep opening tabs. |
 | Browser login expired or account changed | Sign in again, verify the ORCID iD and start a new selection. Don't reuse choices from the old login. |
 | Offer expired | **Refresh choices**, recheck every selection, then press **Download workstation configuration** separately. The two-minute offer isn't a file. |
 | Selection no longer available | No partial download is offered. Use **Reload Datastores** and select again. If a choice disappeared, check with the site. |
@@ -72,6 +72,7 @@ If `check` fails, don't connect. It didn't change your settings or sign you in. 
 
 | Symptom | What to do |
 | --- | --- |
+| Wrong handbook section or unknown signed command | Check the [edition and supported versions](compatibility.md#workstation-and-client-versions). The v0.1.0 source tag lacks `import` and `refresh`. Don’t change a manual entry, try a different site or assume a newer version is approved. |
 | Command not found | [Set the shortcut again](workspace.md#return-to-your-project). Confirm the [installed or checkout path](handoff.md#choose-your-command). Check Bash and `jq`. Use `ahri-tre` inside the Deployment shell. Don't reinstall just because it isn't on your search path. |
 | Empty list or unknown Deployment | [Check the inventory](inventory.md) for your current OS account. Use the local folder name, not the host or profile. |
 | Invalid inventory or duplicate ID | All entries must be valid, including ones not selected. Check for backup folders, links, unknown fields and duplicate Deployment IDs. Check your original records before changing any entry. |
@@ -86,6 +87,7 @@ If `check` fails, don't connect. It didn't change your settings or sign you in. 
 | Login fails | [Confirm cleanup](#interrupted-cleanup), then confirm your authorized ORCID account and provider, especially Sandbox versus production. A browser login does not prove Client login. |
 | Execution profile missing or not approved | Compare the Deployment instructions, inventory and published profile. Specify `--execution-profile` when several are approved. Don't guess another profile. |
 | Previously working permission withdrawn | Stop affected work. [Check current permissions](access.md#current-permissions) for the right account and Datastore. A file, refresh or earlier approval cannot reinstate admission, Study access or creation rights. Ask the site or Study team about review. [Close any open Session](cleanup.md). |
+| Admission withdrawn | Stop work and [close your Session](cleanup.md). Withdrawal can prevent a new Session even with intact settings. Ask the site about any existing Session. It cannot recall saved files. Losing only Study access or creation permission need not remove admission. |
 | Wrong Datastore or Deployment | Stop before catalogue access. [Close your manual Session](cleanup.md) and ask the operator to reconcile the identities. |
 | Busy Client or exclusive access refused | Find the original shell or owner. On Mac check for other Client commands across all Deployments. Do not force entry. |
 | Cleanup not confirmed | Follow [interrupted cleanup](#interrupted-cleanup) before retrying. |
@@ -99,4 +101,4 @@ If sign-out is uncertain, contact your Deployment support team with the time and
 
 ## Ask for help safely
 
-Use your institution’s TRE support channel for site settings and access, or local IT for computer problems. Give your authorized support contact the platform, tools and Client versions, time, failed step and a sanitized error. For example: “WSL2, refresh stopped after the save prompt. The entry is listed and the local check passed. How can I confirm the change?” Say whether the original terminal is still open. Do not send sign-in URLs, credentials, private keys, connection files, private identifiers, Session references, raw reports, logs or Study metadata.
+In the Browser, look for **Support**. Use your institution’s TRE support channel for site settings and access, or local IT for computer problems. Give your authorized support contact the platform, tools and Client versions, time, failed step and a sanitized error. For example: “WSL2, refresh stopped after the save prompt. The entry is listed and the local check passed. How can I confirm the change?” Say whether the original terminal is still open. Do not send sign-in URLs, credentials, private keys, connection files, private identifiers, Session references, raw reports, logs or Study metadata.

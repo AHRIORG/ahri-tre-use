@@ -14,7 +14,7 @@ Discovery reads package information from inventory paths, the standard `~/.local
 
 - **One matching Client:** compare the path and version with your trusted installation record. A package label doesn't prove where it came from.
 - **Several Clients:** match both version and directory, not just the first result. If the Deployment is already listed, compare the `client.root` and `client.version` in its [private entry](inventory.md#configuration-reference). Don't change it to fit another installation.
-- **None found:** discovery can miss an installation. Check your receipt or ask IT for the path, then [check that directory](#check-the-installation). If there really is no Client, choose the appropriate installation route below.
+- **None found:** discovery can miss an installation. In particular, it does not directly search the standalone installer’s `native/current` link. If you used that installer, [resolve its path](#check-the-installation) before considering a reinstall. Check your receipt or ask IT for the path, then [check that directory](#check-the-installation). If there really is no Client, choose the appropriate installation route below.
 
 To see the recorded version and directory privately, replace `example` with the local name from `list`:
 
@@ -36,7 +36,7 @@ python3 -I install.py --client 0.19.0
 
 Check for `ahri-tre-0.19.0-x86_64-unknown-linux-gnu.tar`, its size and SHA-256. If the catalogue has expired, verification fails, or the version or platform is absent or withdrawn, **stop**. Check normal clock synchronization and ask support about current approval. Never change the clock to bypass expiry, use a cached archive, or choose “latest”.
 
-If needed, [apply the workstation tools](handoff.md#apply-the-tools) first.
+If the scripts are not installed yet, [apply the workstation tools](handoff.md#apply-the-tools) first. After `doctor` and `list`, return to [Apply the Client](#apply-the-client) here. You don’t need to start the installer instructions again.
 
 ### Apply the Client
 
@@ -54,7 +54,7 @@ If your organization manages the Client, **don't layer the standalone installer 
 
 ## Check the installation
 
-[Select your trusted workstation command](handoff.md#choose-your-command). For a standalone installation, compare the installer’s printed path with your record. Resolve `current` to the actual package directory, not its `bin` folder. For a site-managed installation replace the path in the first line with the verified directory. Stop on error.
+[Select your trusted workstation command](handoff.md#choose-your-command). For a standalone installation, compare the installer’s printed path with your record. Resolve `current` to the actual package directory, not its `bin` folder. For a site-managed installation or a returning user checking a pinned directory, replace the path in the first line with the verified physical directory. If `current` has moved since setup, confirm the saved version is still approved; never silently retarget an entry. Stop on error.
 
 ```bash
 client_root=$(cd -P "$HOME/.local/share/ahri-tre-use/installer/native/current" && pwd -P)

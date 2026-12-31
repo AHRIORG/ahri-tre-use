@@ -4,6 +4,9 @@ Versions cover the workstation tools and handbook, not the native Client or Depl
 
 ## Unreleased
 
+- Clarify WSL2 prerequisites, Profile handoff, permitted Study work and
+  sign-out, including the v0.19.0 and upcoming v0.19.1 download boundary.
+
 - Document administrator settings, conditional signed import and refresh,
   first access and recovery after an interrupted settings change.
 

@@ -36,7 +36,7 @@ Follow **View my requests** or return to **My requests** for that Datastore. Rel
 
 Choose **Request permission to create Studies** in the Datastore navigation. No existing Study is required. Check the current permission first. If needed, describe the **Purpose** of the proposed work and choose **Submit creation permission request**. An authorized Governance reviewer decides. This does not create a Study.
 
-On the request details page, use **Refresh own requests**. To find it later, return to **Request permission to create Studies** → **Your creation permission requests**. Match the purpose and submission time. This is separate from **My requests**, which tracks access to existing Studies.
+On the request details page, use **Refresh own requests**. To find it later, return to **Request permission to create Studies** → **Your creation permission requests**. Match the purpose and submission time. This history is separate from **My requests**, which tracks access to existing Studies. In newer Browsers, **My requests → View your creation permission requests** also leads there.
 
 ## After approval
 
@@ -55,12 +55,14 @@ In **Profile**, check your account and the selected Datastore. If none is select
 - **Current Study creation permission** → **Refresh permission**. Look for a current grant. Site rules differ: some sites grant creation on first admission through Study approval. Never infer that from a Study decision. If permission has been revoked, don’t try to create a Study; existing Study access is a separate check.
 - **My Studies** → **Refresh My Studies**. Check the Study and your relationship to it, for example **Regular access**. A link opens an overview, not protected content. **No accessible Studies** is a valid result even for someone permitted to create Studies.
 
+**Creation permission but no Studies?** You don't need to apply for an unrelated Study. [Prepare your workstation](index.md#workstation-setup), [verify admission](qualify.md) and follow the [creator route](shell.md#choose-permitted-work). If you expected an existing Study instead, check its request and the selected Datastore.
+
 An unavailable list or permission is **unknown**, not a refusal or an empty result. Retry that section later. If a Study disappears or access is withdrawn, stop that work and confirm with the site team. Do not rely on an old approval or saved settings. The Runtime checks current admission and permissions when you work.
 
 ## From Profile to workstation setup
 
 [Set up your workstation](index.md#workstation-setup) even if you haven't chosen a Datastore or have no Studies. If your Browser shows **Set up your workstation**, look under **Already set up?** for returning-user guidance. You can return to this handbook directly if Profile has no help link.
 
-For **v0.19.0**, personal downloads are disabled. [Ask for administrator settings](inventory.md#administrator-settings). On an approved, enabled site, **Profile → Workstation configuration** may offer a personal file. Follow the conditional development guidance for [first import](inventory.md#import-settings) or [refresh of a signed entry](inventory.md#refresh-settings). A missing option doesn't tell you why, or mean you were denied access. If the service reports temporary unavailability, check again later or ask the site team for the approved alternative.
+For **v0.19.0**, personal downloads are disabled. [Ask for administrator settings](inventory.md#administrator-settings). Personalised downloads are required for the upcoming v0.19.1 release, but not every site will enable them. On an approved, enabled site, **Profile → Workstation configuration** may offer a personal file. Follow the conditional development guidance for [first import](inventory.md#import-settings) or [refresh of a signed entry](inventory.md#refresh-settings). A missing option doesn't tell you why, or mean you were denied access. If the service reports temporary unavailability, check again later or ask the site team for the approved alternative.
 
 [Troubleshoot a missing or interrupted download](help.md#configuration-recovery). When finished in the Browser, choose **Sign out**. If you also used a Client, [end that Session and sign out separately](cleanup.md).

@@ -10,6 +10,8 @@
 
 For WSL2 AMD64, follow the [standalone Client procedure](https://ahriorg.github.io/ahri-tre-rs/stable/book/user-guide/installation.html#standalone-client-for-wsl2-amd64). Use its **workstation installer** link to a specific revision, not the later administration package. If the standalone section is missing, stop and ask your site for the approved instructions.
 
+Stay in this handbook for settings: older Rust instructions may mention a personal file, but v0.19.0 requires [administrator settings](inventory.md#administrator-settings). Check [WSL2 credential prerequisites](wsl.md#before-a-standalone-client-installation) before applying the Client. If a return link takes you to another edition, go back to the handbook you started with.
+
 1. Obtain the expected **SHA-256** (a fingerprint of the exact `install.py` file) from your organization through a separate trusted channel. A checksum beside a download is not an independent check.
 2. Save the linked file as `install.py` in an unused private folder outside your project. For example, in [WSL2](wsl.md) create a folder, then copy the installer link address from the procedure and substitute it for `URL` below. Run one line at a time; stop on any error.
 
@@ -41,7 +43,7 @@ Expect `ahri-tre-use-` followed by a source revision, the archive size and SHA-2
 
 ### Apply the tools
 
-**Only if you agree to install or update the scripts**, run:
+Finish active workflows first. **Only if you agree to install or update the scripts**, run:
 
 ```bash
 python3 -I install.py --apply

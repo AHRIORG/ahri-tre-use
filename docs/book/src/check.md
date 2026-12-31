@@ -17,6 +17,8 @@ example                0.19.0             -                  1
 
 `CLIENT` and `SERVER` show the **expected** versions of your local Client and the remote software respectively. `DATASTORES` counts configured Datastores, not the ones you have permission to use. A dash means that capability is not configured. This reads the inventory offline, not the Client, bootstrap or current permissions. [Inspect the entry](inventory.md#use-an-existing-entry-first) for its type and exact selection. If there are no rows, [set up the inventory](inventory.md).
 
+**Returning user?** If the expected entry is there, use it without reimporting. If `CLIENT` is `-`, stop: this entry is for administration only. Ask the owner about adding Client settings. A zero Datastore count means there is nothing to qualify yet. [Choose the appropriate update route](inventory.md#use-an-existing-entry-first) rather than adding another name for the same Deployment.
+
 ## 2. Check the selected entry
 
 This runs Client software. [Confirm the trusted installation](client.md#check-the-installation) and the directory recorded in your entry first.
@@ -32,7 +34,7 @@ example (Linux x86_64): local checks passed
 Client: 0.19.0, bootstrap checksum and identity verified, strict diagnostics passed
 ```
 
-For a Client, `check` compares the bootstrap checksum and Deployment ID, verifies the executable version and platform, and runs strict local diagnostics. It does not independently verify the package archive. For an entry with administration settings it checks only whether local SSH is available. An administration-only pass says nothing about a Client.
+For a Client, `check` compares the bootstrap checksum and Deployment ID, verifies the executable version and platform, and runs strict local diagnostics. It does not independently verify the package archive. For the administration part of an entry, it checks only whether local SSH is available. An administration-only pass says nothing about a Client.
 
 A pass does not recheck the Browser signature, current site trust, release catalogue or Datastore bindings. Compare the saved selection with your verified instructions or signed review before live use.
 

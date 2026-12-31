@@ -42,6 +42,10 @@ This alternative runs in Bash. `--format json` changes the result, **not** the s
 )
 ```
 
-Expect a number, possibly `0`. Use the result only if the whole pipeline exits successfully. The filter receives the full private catalogue response even though it prints only a count. Do not log or export the response without authorization. See [what you may share with an agent](disclosure.md).
+Expect a number, possibly `0`. Use the result only if the whole pipeline exits successfully. The filter receives the full private workflow result (including Study names and IDs) even though it prints only a count. Do not log or export the response without authorization. See [what you may share with an agent](disclosure.md).
 
 If the command fails, do not treat failure as zero results. [Confirm cleanup](help.md#interrupted-cleanup) before retrying. For unattended local checks use `list` or `check`, not an automated browser login.
+
+## What about R or Python?
+
+You can develop scripts locally with fictional data. Python used by the installer is not a TRE analysis package. The [Rust binding status](https://ahriorg.github.io/ahri-tre-rs/dev/book/bindings.html#current-package-status) describes separately versioned packages; their tests do not establish compatibility with Client v0.19.0. No live R or Python procedure is qualified here. Use the [verified shell steps](shell.md) for CLI work, not an interpreter launched in another terminal.

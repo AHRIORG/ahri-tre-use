@@ -10,7 +10,7 @@ A Trusted Research Environment (TRE) lets you work with research data under the 
 
 ## Workstation setup
 
-Coming from **Profile**? You can start here without a selected Datastore, a Study or a download. If you just received a decision, [check your current permissions](access.md#after-approval) too.
+Coming from **Profile**? Keep the Browser tab open. To return, switch back to your institution’s Browser and choose **Signed-in account → Profile**. If help there is text only, open the handbook supplied by your site separately. You can start here without a selected Datastore, a Study or a download. If you just received a decision, [read the outcome](access.md#after-approval) and [check current permissions](access.md#current-permissions).
 
 | What you have | Where to go next |
 | --- | --- |
@@ -21,6 +21,8 @@ Coming from **Profile**? You can start here without a selected Datastore, a Stud
 | A personal file from an enabled site | See [first import](inventory.md#import-settings) or [refresh a signed entry](inventory.md#refresh-settings). These routes are conditional, not available for v0.19.0. |
 | Updating or recovering settings | [Identify the entry](inventory.md#use-an-existing-entry-first), [update a manual entry](inventory.md#correct-or-update-manual-settings) or [recover from an interruption](help.md#configuration-recovery). |
 | Checked settings | [Verify Datastore access](qualify.md) with a separate sign-in. Then [open a Session](shell.md) for permitted work and [sign out](cleanup.md). |
+
+**Which settings?** Personalised Browser downloads are required for the upcoming **v0.19.1** release, but each site must opt in separately. They are unavailable in **v0.19.0**. [Check versions and site approval](compatibility.md#workstation-and-client-versions) before choosing a route.
 
 **Check your edition.** Production follows the released handbook. Development can describe newer tools or Browser screens. If a step is missing or differs, confirm the approved version with [site support](help.md#ask-for-help-safely) rather than switching software to match an example.
 
