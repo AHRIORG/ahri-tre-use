@@ -146,6 +146,10 @@ def check_output(site, chapters):
         for link in page.links:
             url = urlsplit(link)
             if url.scheme == 'https':
+                # Public product guides are on Pages, not in companion source trees.
+                if CURRENT_BOOK and url.hostname in ('github.com', 'raw.githubusercontent.com') and re.match(
+                        r'/ahriorg/ahri-tre-(web|rs)(?:/|$)', url.path, re.I):
+                    raise SystemExit(f'Use public handbook guidance in {path.name}: {link}')
                 continue
             target = (site / unquote(url.path)).resolve() if url.path else path
             if (url.scheme or url.netloc or not target.is_relative_to(site) or not target.is_file()

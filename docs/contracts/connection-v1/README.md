@@ -33,7 +33,7 @@ A signature authenticates the contents; it does not hide them.
 
 ## 1. Offer and issue the download
 
-For the conditional [Rust producer contract](https://github.com/AHRIORG/ahri-tre-rs/blob/beef8ebbb50ccca6cf3f0fe4ca72e430f22b954c/docs/contracts/web-control-plane/v2/workstation-handoff.md),
+For the conditional Rust producer contract (reviewed at `beef8ebbb5`),
 ordinary `/session` stays at 2.0.0. Only the two protected same-origin export
 operations below use 2.2.0. Require the current login context and capability;
 POST also echoes the offer and revision in headers. The offer lasts 120 seconds;

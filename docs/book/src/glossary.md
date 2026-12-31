@@ -45,7 +45,7 @@
 
 ## Further reading
 
-- [Browser guidance](https://github.com/AHRIORG/ahri-tre-web/blob/e1c84caa5aa70a0d7b10960a179b01027706e069/docs/workstation-configuration.md#finding-the-next-step) for the 0.7.0 candidate. For your site's screens use [Explore Studies and request access](access.md). Candidate instructions are not release approval.
+- [Explore Studies and request access](access.md) in your institution’s Browser. After a decision, [check current permissions in Profile](access.md#current-permissions) or [set up your workstation](index.md#workstation-setup).
 - [Rust CLI manual](https://ahriorg.github.io/ahri-tre-rs/stable/book/cli/manual.html), [system integrator handoff](https://ahriorg.github.io/ahri-tre-rs/stable/book/system-integrator/client-handoff.html) and [Governance and Provenance](https://ahriorg.github.io/ahri-tre-rs/stable/book/governance-provenance.html). Stay with the [workstation procedure](index.md#workstation-setup) rather than starting another Client.
 - [AHRI-TRE stable product documentation](https://ahriorg.github.io/ahri-tre-rs/stable/book/): product concepts, native CLI manual and installation procedures. Match the documentation to your installed release.
 - [AHRI-TRE development documentation](https://ahriorg.github.io/ahri-tre-rs/dev/book/): upcoming changes, not a promise of available features.

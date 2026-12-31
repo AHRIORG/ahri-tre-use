@@ -70,8 +70,8 @@ Web `e1c84ca` (Browser 0.7.0 candidate) links both approvals to Profile,
 not directly to the handbook. Profile setup is text, including **Already set
 up?**; return via **Signed-in account → Profile**. WEB-5: the candidate
 now has full conditional procedures, not just stops. Recheck the public link
-map, build/rollback and real accessibility separately. Confirm the candidate
-Browser guidance link is publicly readable before publication.
+map, build/rollback and real accessibility separately. For publication, Browser guidance now stays inside the public handbook
+rather than linking to a private candidate revision.
 
 ### Compatibility and checks
 
