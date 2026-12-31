@@ -10,7 +10,7 @@ Opening a shell selects a Deployment, not a Session. If you have already opened 
 
 | Symptom | What to do |
 | --- | --- |
-| Command not found | [Set the shortcut again](workspace.md#return-to-your-project). Check that `TRE_USE` points to `scripts/tre-use` in your tools checkout. Check Bash and `jq`. Use `ahri-tre` inside the Deployment shell. Don't reinstall just because it isn't on your search path. |
+| Command not found | [Set the shortcut again](workspace.md#return-to-your-project). Confirm the [installed or checkout path](handoff.md#choose-your-command). Check Bash and `jq`. Use `ahri-tre` inside the Deployment shell. Don't reinstall just because it isn't on your search path. |
 | Empty list or unknown Deployment | [Check the inventory](inventory.md) for your current OS account. Use the local folder name, not the host or profile. |
 | Invalid inventory or duplicate ID | All entries must be valid, including ones not selected. Check for backup folders, links, unknown fields and duplicate Deployment IDs. Check your original records before changing any entry. |
 | Missing bootstrap, checksum or Deployment ID mismatch | Stop. Verify the independently provided checksum, original connection file and intended Deployment. |
@@ -36,4 +36,4 @@ If sign-out is uncertain, contact your Deployment support team with the time and
 
 ## Ask for help safely
 
-Give your authorized support contact the platform, Client version, time, failed step and a sanitized error. Say whether the original terminal is still open. Do not send sign-in URLs, credentials, private keys, configuration files, Session references, raw logs or Study metadata.
+Use your institution’s TRE support channel for site settings and access, or local IT for computer problems. Give your authorized support contact the platform, Client version, time, failed step and a sanitized error. Say whether the original terminal is still open. Do not send sign-in URLs, credentials, private keys, connection files, private identifiers, Session references, raw reports, logs or Study metadata.

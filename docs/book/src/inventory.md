@@ -4,13 +4,23 @@ Most people need just **one entry** for their institution's official TRE. Reuse 
 
 Your **Deployment inventory** is a private list of the AHRI-TRE Deployments you have configured on this computer. Only their connection records are stored here. Listing them does not contact a Deployment or prove you have access.
 
+## Administrator settings
+
+**No download in Profile?** For v0.19.0, use this route. Ask your institution’s TRE support team through its approved channel:
+
+> I need the current `client.toml` and independent checks for the Deployment and Runtime address, the file checksum, the exact approved Client for my platform, and the Datastore key, UUID and permitted Execution profiles. Where can I verify these and the sign-in instructions?
+
+You don't need administrator rights on the TRE. [Ask safely](help.md#ask-for-help-safely). If an entry exists, check it before making changes. Never convert or overwrite a manual entry with a download.
+
 ## Use an existing entry first
+
+[Choose your trusted command](handoff.md#choose-your-command) first.
 
 ```bash
 "$TRE_USE" list
 ```
 
-If the intended Deployment is listed, [check the entry](check.md). Don't create a second one for the same Deployment ID.
+If the intended Deployment is listed, [confirm the Client](client.md#find-an-existing-client) before you [check the entry](check.md). Don't create a second one for the same Deployment ID. If you have no workstation tools yet, [prepare the software first](handoff.md).
 
 ## What you need
 
@@ -46,6 +56,8 @@ The first column is the key you use in `"$TRE_USE" qualify example research`. Th
 
 ## Add a new entry
 
+For administrator settings only. [Confirm your Client](client.md#check-the-installation) before recording the directory.
+
 1. Agree on a local name. Start with a letter or digit; use only letters, digits, dots, hyphens and underscores. The name is the folder name, **not** an SSH alias or profile.
 2. In Bash, create a new private folder. Replace `example` first. Stop if the folder exists or a command fails.
 
@@ -66,7 +78,7 @@ For a Client-only entry, use this structure in a plain-text editor. Replace the 
   "schema_version": 1,
   "deployment_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
   "client": {
-    "version": "0.18.0-rc.3",
+    "version": "0.19.0",
     "root": "/example/client",
     "bootstrap_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
   },
@@ -84,3 +96,13 @@ For a Client-only entry, use this structure in a plain-text editor. Replace the 
 - For administration, you can add [console settings](status.md) or use an administration-only entry. At least one of `client` and `server` is required.
 
 **Next:** [Verify the local configuration](check.md). No logout is needed.
+
+## Import settings
+
+**Conditional development route, not for v0.19.0.** A personal `workstation.tre` needs an approved site, independent trust information and [verified software](handoff.md#signed-settings-prerequisites). A sample is never usable. Keep the file private. Do not unpack it or copy it into the inventory. If the Deployment is already configured, don't add a second entry.
+
+Proceed only with site-approved import instructions. If those aren't available, stop and [ask for administrator guidance](#administrator-settings). A file grants neither admission nor Study access.
+
+## Refresh settings
+
+**Conditional development route, not for v0.19.0.** Refresh is only for an entry previously imported from a signed file. Keep a working entry intact. For a manual entry, ask the administrator for verified updates instead. If unsure which you have, or if approved refresh instructions are unavailable, [ask support](help.md#ask-for-help-safely) before changing anything.

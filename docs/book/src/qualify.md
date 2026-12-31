@@ -4,13 +4,13 @@ Choose `qualify` for a yes/no connection test. It checks whether your account ca
 
 ## Prepare for sign-in
 
-1. [Check this computer](check.md). Confirm the Deployment, [Datastore key](inventory.md#what-is-a-datastore-key) and approved profile. Use an idle Client. On Mac, finish other Client work first.
+1. [Check this computer](check.md). Confirm the Deployment, [Datastore key](inventory.md#what-is-a-datastore-key) and approved profile. Use an idle Client. Confirm [platform approval](compatibility.md) before proceeding.
 2. Join the approved network or VPN. Use the published addresses for the Trusted runtime and the sign-in callback (the page your browser returns to after ORCID). Both must be reachable with trusted certificates. `tre-use` does not configure DNS, a tunnel or browser trust.
 3. Have a private browser and terminal ready. Use the approved ORCID provider and account. Being signed into the TRE Browser does not sign in this Client.
 
 ### Browser trust on macOS
 
-Your browser needs to trust the site you return to after ORCID sign-in. macOS keeps a list of trusted certificate authorities in Keychain. Browsers such as Safari use that list to check that a site is genuine. **If your browser already trusts the sign-in site, you needn't change anything.** Other browsers may use their own trust settings.
+**Mac development guidance only.** Your browser needs to trust the site you return to after ORCID sign-in. macOS keeps a list of trusted certificate authorities in Keychain. Browsers such as Safari use that list to check that a site is genuine. **If your browser already trusts the sign-in site, you needn't change anything.** Other browsers may use their own trust settings.
 
 The Client checks the Trusted runtime separately using the certificates in `client.toml`. If the browser warns about a certificate, stop. Check the network, hostname and your organization's published trust instructions. Never accept an unknown certificate or bypass the warning.
 

@@ -75,6 +75,22 @@ def check_output(site, chapters):
     for name in chapters:
         if (site / name).with_suffix('.html') not in pages:
             raise SystemExit(f'Missing chapter: {name}')
+    # Browser links are external to the book. Renaming a heading and all its
+    # internal links must not silently break Profile or approval guidance.
+    # Production can be built from a tag that predates these destinations.
+    if BOOK.resolve() == (ROOT / 'docs/book').resolve():
+        for destination in (
+            'index.html#workstation-setup',
+            'access.html#after-approval',
+            'access.html#current-permissions',
+            'inventory.html#administrator-settings',
+            'inventory.html#import-settings',
+            'inventory.html#refresh-settings',
+        ):
+            chapter, anchor = destination.split('#')
+            page = pages.get(site / chapter)
+            if page is None or anchor not in page.ids:
+                raise SystemExit(f'Missing Browser destination: {destination}')
     check_public(next(site.glob('searchindex-*.js')))
     for path, page in pages.items():
         for link in page.links:

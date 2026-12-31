@@ -12,12 +12,14 @@ Example with one Deployment configured for Client access only:
 
 ```text
 DEPLOYMENT             CLIENT             SERVER             DATASTORES
-example                0.18.0-rc.3        -                  1
+example                0.19.0             -                  1
 ```
 
 `CLIENT` and `SERVER` show the **expected** versions of your local Client and the remote software respectively. `DATASTORES` counts configured Datastores, not the ones you have permission to use. A dash means that capability is not configured. If there are no rows, [set up the inventory](inventory.md).
 
 ## 2. Check the selected entry
+
+This runs Client software. [Confirm the trusted installation](client.md#check-the-installation) and the directory recorded in your entry first.
 
 ```bash
 "$TRE_USE" check example
@@ -27,7 +29,7 @@ Example on WSL2:
 
 ```text
 example (Linux x86_64): local checks passed
-Client: 0.18.0-rc.3, bootstrap checksum and identity verified, strict diagnostics passed
+Client: 0.19.0, bootstrap checksum and identity verified, strict diagnostics passed
 ```
 
 For a Client, `check` compares the bootstrap checksum and Deployment ID, verifies the executable version and platform, and runs strict local diagnostics. It does not independently verify the package archive. For an entry with administration settings it checks only whether local SSH is available. An administration-only pass says nothing about a Client.

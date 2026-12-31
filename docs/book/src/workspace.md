@@ -1,6 +1,6 @@
 # Set up a project workspace
 
-A **workspace** is a folder for one project or purpose. For example, you might use one folder to prepare a monthly import and another to develop a research analysis. Start your agent application, such as Freehand, **in the project folder**. You can also work there without an agent.
+A **workspace** is a folder for one project or purpose. For example, you might use one folder to prepare a monthly import and another to develop a research analysis. You can start with a folder and a text editor. No agent, Client or sign-in is required.
 
 A project can move from a training Deployment to a research Deployment without changing folders. Several projects can use the same Deployment. **Your folder never chooses where a command runs.** Check the Deployment name, Datastore and Execution profile before each live task.
 
@@ -8,7 +8,7 @@ A project can move from a training Deployment to a research Deployment without c
 
 | Location | What belongs there |
 | --- | --- |
-| Tools checkout (`ahri-tre-use/`) and installed Client | The [workstation software](handoff.md), shared across projects. Don't put your project in the software folders. |
+| Installed tools or a tools checkout, and the Client | The [workstation software](handoff.md), shared across projects. Don't put your project in the software folders. |
 | `~/.config/ahri-tre-use/deployments/` | Your [private inventory](inventory.md): connection settings and expected identities. Don't copy these into a project. |
 | `~/tre-work/visit-summary/` | Your own instructions, code, tests and examples. This is a suggested location, not a required path. In WSL use the Linux home folder. |
 
@@ -23,15 +23,19 @@ mkdir -m 700 "$HOME/tre-work/visit-summary" && cd "$HOME/tre-work/visit-summary"
 
 Check your location with `pwd`. If a command failed or you are in the wrong folder, stop before creating files. You can start by writing a `README.md` that describes the question you want to answer.
 
-**First time on this computer?** [Get the workstation tools](handoff.md) from this folder. The instructions put the software outside your project and show how to call it from here.
+**Preparing offline?** Stop here or [explore the Browser](access.md) when online. For terminal commands, [choose your tools](handoff.md). Keep them outside your project.
 
 ## Return to your project
 
-In each new Bash terminal, open the project and set `TRE_USE` to the absolute path of your trusted workstation command. Adjust both paths if you chose different locations.
+In each new Bash terminal, open your project (adjust the path if necessary). If you don’t have a project yet, you can run the workstation checks from your home folder instead (`cd ~`).
 
 ```bash
 cd "$HOME/tre-work/visit-summary"
-export TRE_USE="$HOME/ahri-tre-use/scripts/tre-use"
+```
+
+For workstation commands, [set `TRE_USE` to your trusted command](handoff.md#choose-your-command) again, then run:
+
+```bash
 "$TRE_USE" list
 ```
 
@@ -82,8 +86,8 @@ These folders are a convention. Nothing is automatically imported, exported or m
 
 The **agent harness** is the application you start in your workspace. It may send prompts and tool results to an external model. Starting it here helps it find the project; it does not restrict its access to this folder. A **skill** gives the agent reusable instructions. Project instructions in `AGENTS.md` can describe local conventions. Neither enforces access rules.
 
-On **WSL**, isolated Client workflows run in a temporary environment. A file the agent can see on your computer may not be visible to the Client. Passing a path alone does not transfer the file. On **macOS**, workflows use a registered Client and check that it is idle. Don't assume the WSL isolation applies there. On either system, use only supported transfer procedures. You don't need a local copy of a High-risk Dataset to [prepare a transformation](transformation.md).
+On **WSL**, isolated Client workflows run in a temporary environment. A file the agent can see on your computer may not be visible to the Client. Passing a path alone does not transfer the file. In the **macOS development** route, workflows use a registered Client and check that it is idle. Don't assume the WSL isolation applies there. On either system, use only supported transfer procedures. You don't need a local copy of a High-risk Dataset to [prepare a transformation](transformation.md).
 
 **Available now:** manual folders, Git, the existing commands and an agent you install yourself. **Planned:** a workspace creation command, automated source checks and an optional AHRI-TRE skill. None is required for these examples.
 
-**Next:** [Get the workstation tools](handoff.md).
+**Next:** [Check the tools](handoff.md) or [review your Browser permissions](access.md#current-permissions).
