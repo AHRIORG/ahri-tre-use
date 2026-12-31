@@ -193,7 +193,9 @@ def launcher(sha):
 
 
 def activate_tools(stage, tree, files, home, base, sha):
-    require(files == TOOLS and os.access(tree / 'scripts/tre-use', os.X_OK), 'Unexpected workstation archive.')
+    # Earlier signed archives predate the optional project skill.
+    expected = (TOOLS, TOOLS | {'scripts/skills/ahri-tre/SKILL.md'})
+    require(files in expected and os.access(tree / 'scripts/tre-use', os.X_OK), 'Unexpected workstation archive.')
     # Keep the independently authenticated bootstrap with this immutable toolset.
     # Never take an installer or catalogue verification key from the Deployment.
     (tree / 'install.py').write_bytes(Path(__file__).read_bytes())

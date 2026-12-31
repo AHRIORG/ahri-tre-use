@@ -1,6 +1,6 @@
 # Work with an AI agent
 
-Start in your [project workspace](workspace.md) and [check what you can share](disclosure.md). These conversations use a fictional project called `visit-summary`. They work as instructions for a general-purpose agent; they don't require an AHRI-TRE skill. The replies illustrate what to expect, not actual results from your computer.
+Start in your [project workspace](workspace.md) and [check what you can share](disclosure.md). These conversations use a fictional project called `visit-summary`. They work as instructions for a general-purpose agent; the [AHRI-TRE skill](workspace.md#install-the-optional-ahri-tre-skill) is optional. The replies illustrate what to expect, not actual results from your computer.
 
 ## Is my workstation ready?
 

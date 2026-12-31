@@ -41,11 +41,27 @@ For workstation commands, [set `TRE_USE` to your trusted command](handoff.md#cho
 
 `TRE_USE` is a shortcut for this terminal, not a Deployment setting. An empty table means this account has no configured Deployments. You can still write and test code against fictional examples.
 
+## Install the optional AHRI-TRE skill
+
+From the project root, check `pwd` and [set `TRE_USE` to your trusted command](handoff.md#choose-your-command). With a workstation version that includes the skill, run once per project:
+
+```bash
+"$TRE_USE" install-skill
+```
+
+This copies instructions to `.agents/skills/ahri-tre/SKILL.md` in the current folder. It works offline without a Client, sign-in or Git. It leaves existing skills alone. If the directory already exists, review it before moving it aside and installing again. Updating the workstation does not update the project copy. If the command prints usage instead, check your workstation version; you can still use the [agent examples](agent.md) without the skill.
+
+Review the file before trusting the project. The skill helps an agent choose between CLI automation and the TRE Browser. It grants no permissions and installs neither an agent nor language packages.
+
+## Start an agent
+
 If you installed Freehand separately, [check what you can share](disclosure.md), then start it here, **not** in a Deployment shell. Keep sign-in in a separate private terminal.
 
 ```bash
 freehand
 ```
+
+Only trust a workspace whose instructions you have reviewed. After trusting it, run `freehand skills` from the same folder in a terminal. Look for `ahri-tre` **and the project copy's path**. Start a new session after installing. For another agent, check whether it reads project skills from `.agents/skills`.
 
 ## Choose how to organize your work
 
@@ -88,6 +104,6 @@ The **agent harness** is the application you start in your workspace. It may sen
 
 On **WSL**, isolated Client workflows run in a temporary environment. A file the agent can see on your computer may not be visible to the Client. Passing a path alone does not transfer the file. In the **macOS development** route, workflows use a registered Client and check that it is idle. Don't assume the WSL isolation applies there. On either system, use only supported transfer procedures. You don't need a local copy of a High-risk Dataset to [prepare a transformation](transformation.md).
 
-**Available now:** manual folders, Git, the existing commands and an agent you install yourself. **Planned:** a workspace creation command, automated source checks and an optional AHRI-TRE skill. None is required for these examples.
+**Available now:** manual folders, Git, the existing commands and an agent you install yourself. **Planned:** a workspace creation command and automated source checks. None is required for these examples.
 
 **Next:** [Check the tools](handoff.md) or [review your Browser permissions](access.md#current-permissions).

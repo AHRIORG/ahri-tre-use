@@ -2,6 +2,7 @@
 set -euo pipefail
 usage() {
   echo 'Usage: tre-use --version
+       tre-use install-skill
        tre-use import DEPLOYMENT FILE --origin HTTPS_ORIGIN
        tre-use refresh DEPLOYMENT FILE
        tre-use doctor [--client-root DIR] [--show-paths] [--format text|json]
@@ -25,6 +26,22 @@ case ${1:-} in
     [[ $# == 1 ]] || usage
     version=$(<"$scripts/../VERSION")
     printf 'tre-use %s\n' "$version"
+    exit 0 ;;
+  install-skill)
+    [[ $# == 1 ]] || usage
+    umask 077
+    for dir in .agents .agents/skills; do
+      if [[ -L $dir ]]; then
+        echo "Refusing linked directory: $dir" >&2
+        exit 1
+      fi
+      [[ -d $dir ]] || mkdir "$dir"
+    done
+    # Claim a fresh directory; never merge into an existing skill.
+    dest=.agents/skills/ahri-tre
+    mkdir "$dest"
+    cp "$scripts/skills/ahri-tre/SKILL.md" "$dest/"
+    echo "Installed $dest/SKILL.md in this workspace."
     exit 0 ;;
   import|refresh)
     [[ ${2:-} =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ && -n ${3:-} ]] || usage
