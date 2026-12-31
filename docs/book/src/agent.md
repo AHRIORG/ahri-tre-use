@@ -8,7 +8,7 @@ Start in your [project workspace](workspace.md) and [check what you can share](d
 >
 > **Agent:** The local prerequisites passed. I didn't find a Client. You can prepare examples now, but you'll need a compatible Client to connect.
 
-The agent can run `"$TRE_USE" doctor --format json` if its terminal inherited the shortcut. Otherwise, give it the path to your trusted copy of `scripts/tre-use`, not a configuration file. `doctor` does not choose between multiple Clients. If a tool is missing, review the suggested fix before changing your computer.
+The agent can run `"$TRE_USE" doctor --format json` if its terminal inherited the shortcut. Otherwise, give it the path to your [trusted workstation command](handoff.md#choose-your-command), not a configuration file. `doctor` does not choose between multiple Clients. If a tool is missing, review the suggested fix before changing your computer.
 
 ## Is this the right Deployment?
 

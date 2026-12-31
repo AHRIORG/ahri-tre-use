@@ -1,6 +1,10 @@
 # Deployment connection package v1 — workstation agreement
 
-**Phase 4.2 · Approved workstation design; upstream review pending.**
+**Development agreement; cross-project qualification pending.** Personalised
+Browser downloads are mandatory for the upcoming v0.19.1 release, with separate
+site opt-in. They are unavailable in v0.19.0: use
+[administrator settings](../../book/src/inventory.md#administrator-settings).
+
 The installer pins a catalogue verification key. That key does not authorize
 live imports, a Client or a Deployment. This is a contract for implementers, not
 installation instructions. Keep using the [current handoff](../../book/src/inventory.md).
@@ -13,8 +17,9 @@ A signature authenticates the contents; it does not hide them.
 
 ## Agreed scope
 
-- **Profile → Workstation configuration** is available to signed-in visitors,
-  even without a selected Datastore. Offer it again after admission and for refresh.
+- **Profile → Workstation configuration** is available to signed-in visitors
+  on enabled sites, even without a selected Datastore. Setup help remains
+  independent of download availability.
 - One download covers one Deployment and a non-empty subset chosen by the user.
 - Verify independently against the known Browser HTTPS origin. Publication of
   verification metadata requires the Deployment owner's disclosure approval.
@@ -28,8 +33,11 @@ A signature authenticates the contents; it does not hide them.
 
 ## 1. Offer and issue the download
 
-Proposed same-origin Web control plane operations, using the Browser's existing
-protocol negotiation, protected session, Origin checks and safe errors:
+For the conditional Rust producer contract (reviewed at `beef8ebbb5`),
+ordinary `/session` stays at 2.0.0. Only the two protected same-origin export
+operations below use 2.2.0. Require the current login context and capability;
+POST also echoes the offer and revision in headers. The offer lasts 120 seconds;
+renewal never submits a selection. This comparison is not a new contract pin.
 
 | Operation | Contract |
 | --- | --- |
@@ -48,10 +56,13 @@ protocol negotiation, protected session, Origin checks and safe errors:
   identity, key, profile, origin or trust settings. Save response bytes unchanged;
   do not construct or persist the package in Browser storage.
 - **`ahri-tre-rs`** rechecks every selection on POST, including after an earlier
-  successful GET. Resolve all bindings and the **current accepted** Client
+  successful GET. Admission is checked separately for each Datastore, not
+  in a shared snapshot. A denial at a final check rejects the whole selection;
+  later withdrawal may not stop delivery. Resolve all bindings and the **current accepted** Client
   bootstrap in one consistent Deployment revision. Refuse changed or incomplete
   state. Use 400 for malformed selection, 401 for expired login, the same 403
-  for unknown or ineligible choices, 503 for unavailable authority. Never return
+  for unknown or ineligible choices, 404 for disabled, 429 for rate limiting,
+  503 for unavailable authority. Never return
   a package on error. Both operations use `Cache-Control: private, no-store`;
   keep bodies, identifiers, credentials and certificates out of diagnostics.
 
@@ -120,7 +131,7 @@ profile listing or an observed Session.
 
 ## 4. Import and refresh (`ahri-tre-use` prototype)
 
-The proposed invocation is `tre-use import NAME FILE --origin HTTPS_ORIGIN` or
+The CLI syntax is `tre-use import NAME FILE --origin HTTPS_ORIGIN` or
 `tre-use refresh NAME FILE`. Use a private terminal. Import takes the known
 Browser origin separately; refresh uses the saved issuer and cannot change
 it. Neither command installs software. They require the authenticated
@@ -171,9 +182,10 @@ the downloaded file and empty the trash after success.
    An identical refresh is a no-op. Require separate recovery for identity changes.
 5. Stage files privately (directories 0700, files 0600), refuse links and busy
    workflows, run the equivalent of local `check` on the staged pair and commit
-   atomically after confirmation. Preserve the previous entry on any failure,
-   cancellation or interruption. Don't retarget a managed Client during a trust
-   change. Prompt to remove the private download after successful import.
+   atomically after confirmation. Preserve the previous entry until the switch.
+   An interruption after the switch can leave the complete replacement visible
+   without a success message; inspect the saved pair before retrying. Don't
+   retarget a managed Client during a trust change. Prompt to remove the private download after successful import.
 6. No login on import. A later `qualify` needs a fresh Client login and Session.
    Enforce current admission even after successful import. Compare Deployment ID,
    Datastore key and UUID against independent expectations before catalogue access.
@@ -196,9 +208,9 @@ use a floating branch or copy private examples. The successful sequence is
 `trust.example.json` is acquired separately, not inside the download.
 `cases.json` describes expected behaviour, not an executable test suite.
 
-Before implementation, agree a single revision across all three projects.
+Before release, agree a single revision across all three projects.
 Rust owners confirm export authority, accepted bootstrap source,
 key custody and binding policy; Browser owners confirm placement and response
 handling; workstation and release owners confirm first-use trust, rotation,
 validity, Client catalogue and refresh semantics. Pin fixtures in each project's
-contract tests after review. These are proposals, not an upstream release commitment.
+contract tests after review. Synthetic agreement alone does not qualify the release.

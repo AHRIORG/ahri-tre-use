@@ -46,7 +46,7 @@ reconcile before any retry. Current tools do not implement this workflow.
 
 Keep one private directory per Deployment under
 `~/.config/ahri-tre-use/deployments/`, with a declarative `deployment.json`
-and the operator-supplied public `client.toml` for Client use. Native tools
+and the verified `client.toml` for Client use. Native tools
 retain ownership of credentials and administration state. Keep site-specific
 files outside Git; share only documentation and synthetic examples.
 
@@ -56,26 +56,19 @@ There is no global default. A reused hostname or stale administration alias
 is not proof of identity. Compare live identities with independent expectations;
 never rewrite the inventory to agree with a live response.
 
-The [Deployment connection package proposal](contracts/connection-v1/README.md)
-describes a future Browser handoff. It does not replace the current manual
-procedure or change the inventory parser.
+[Signed import and refresh](contracts/connection-v1/README.md) produce v2
+records in the same inventory. Only the verified installer route supports
+these operations. Use its launcher for a mixed inventory; the v0.1.0 source
+tag reads v1 only. Never edit a signed record or convert a manual one.
 
 ## Private inventory v1
 
-Use the same directory structure on WSL and macOS, but configure each workstation
-independently. There is no registration database. From the repository root,
-start a **new** entry with the [synthetic example](../examples/deployment.example.json):
-
-```bash
-(
-  set -e
-  umask 077
-  inventory="$HOME/.config/ahri-tre-use/deployments"
-  mkdir -p "$inventory"
-  mkdir "$inventory/example"  # replace example with the chosen local name; stop if it exists
-  cp examples/deployment.example.json "$inventory/example/deployment.json"
-)
-```
+Configure each workstation separately. For v0.19.0 follow the
+[administrator settings procedure](book/src/inventory.md#administrator-settings).
+The [synthetic example](../examples/deployment.example.json) combines a Client
+and operator console for offline tests. Its historical release candidate is
+not an installation recommendation. Researchers should use the handbook's
+Client-only template instead.
 
 Replace the synthetic values with independently verified expectations before
 use. Do not commit this file or put credentials, keys, passwords or tokens in
@@ -118,8 +111,7 @@ the whole listing (exit 1), not a partial success. Text errors go to stderr;
 JSON errors return `ok: false` and `error` without `data`. Usage errors exit 2.
 The command reads no bootstrap, runs no native CLI and does not verify paths,
 network, trust, login or permissions. Run `./tests/tre-use.sh` for the offline
-contract with a temporary home. Other inspection and qualification commands
-should follow the same text/JSON convention when added.
+contract with a temporary home.
 
 ## Workstation readiness
 
@@ -162,7 +154,7 @@ Darwin arm64. For each configured capability:
 - **Server:** only local `ssh -V` is run. No Server helper, SSH connection,
   credentials, installed Server release or host identity is checked.
 
-On WSL, Client commands require bubblewrap and run in a private namespace with
+On WSL, the Client probes in `check` require bubblewrap and run in a private namespace with
 no external network, host login or daemon. On macOS only the native local
 commands run, with the selected package prefix and explicit bootstrap; the
 normal serialized access rules still apply. Neither branch signs in or starts,

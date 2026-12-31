@@ -4,6 +4,15 @@ Versions cover the workstation tools and handbook, not the native Client or Depl
 
 ## Unreleased
 
+- Clarify WSL2 prerequisites, Profile handoff, permitted Study work and
+  sign-out, including the v0.19.0 and upcoming v0.19.1 download boundary.
+
+- Document administrator settings, conditional signed import and refresh,
+  first access and recovery after an interrupted settings change.
+
+- Guide researchers from Browser discovery and requests to workstation setup,
+  distinguishing verified installation from a checkout and existing software.
+
 - Allow signed release catalogues to remain valid for up to 91 days instead of
   seven. Use the revised installer with its independently verified SHA-256.
 - Allow independent Linux and Apple Silicon Client review and approval in the

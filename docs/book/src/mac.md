@@ -1,6 +1,6 @@
 # Apple Silicon Mac
 
-Use this page if you have a Mac with an Apple chip. On Windows, follow [Windows with WSL2](wsl.md) instead.
+**Offline preparation only.** The first signed catalogue has no Apple Silicon Client. A successful tool check does not change that. For live work ask IT for an approved workstation; do not install a Linux or unofficial Mac package. On Windows, follow [Windows with WSL2](wsl.md) instead.
 
 ## Open a Bash terminal
 
@@ -15,7 +15,7 @@ Expect `Darwin arm64`. If your Apple Silicon Mac reports `x86_64`, quit Terminal
 
 ## Check Git and install it if needed
 
-Git downloads the workstation scripts. To check that Git actually works, run:
+Skip this section unless you need a public checkout or Git for your project. Git downloads the workstation scripts. To check that Git actually works, run:
 
 ```bash
 git --version
@@ -33,9 +33,13 @@ If macOS says the tools are already installed but Git still fails, check **Syste
 ## Check the other tools
 
 ```bash
-command -v bash jq tar shasum
+command -v bash id awk jq tar shasum
 ```
 
-Expect four paths, one per tool. If `jq` is missing and you already use Homebrew, run `brew install jq`. Otherwise, follow the [official jq installation instructions](https://jqlang.org/download/) for macOS or ask IT to install it. Repeat the check and confirm that `jq --version` prints a version.
+Expect six paths, one per tool. If `jq` is missing and you already use Homebrew, run `brew install jq`. Otherwise, follow the [official jq installation instructions](https://jqlang.org/download/) for macOS or ask IT to install it. Repeat the check and confirm that `jq --version` prints a version.
 
-**Next:** Keep this terminal open and [set up your project workspace](workspace.md#start-a-project-today).
+**Next:** [Prepare a project](workspace.md#start-a-project-today) or [browse Studies](access.md).
+
+## Native checks in development
+
+The installer also checks for Python 3.9+, curl and OpenSSL. These prerequisites are not an invitation to install. Unlike WSL2, native workflows share persistent state. A package must be registered for your account; unpacking it isn't enough. With an explicitly trusted root, `doctor` checks registration and that the daemon is stopped. A lock or existing credential can block this check. Finish the original workflow first; never delete a lock or credential to force access. See [one Client at a time](compatibility.md#macos-use-one-client-at-a-time).

@@ -1,21 +1,38 @@
 # AHRI-TRE Workstation Handbook
 
-The **AHRI-TRE Workstation** lets you work with a Trusted Research Environment (TRE) from a terminal on your own computer. It is useful when you need to repeat a check, run several commands in the same Session or pass a result to another program. For everyday browsing and exploration, use the TRE Browser.
+A Trusted Research Environment (TRE) lets you work with research data under the rules set for it. Your institution’s TRE is called a **Deployment**.
+
+## Where to start
+
+- **What data might answer my question?** [Sign in to the TRE Browser](access.md) to explore descriptions of Studies and Datasets and request access. No workstation software needed.
+- **Can I prepare while I wait?** [Start in your project workspace](#start-in-your-project-workspace) with notes, code and fictional data. No login needed.
+- **Am I ready to work with the TRE?** Follow [workstation setup](#workstation-setup) for a first connection or to return to an existing one.
+
+## Workstation setup
+
+Coming from **Profile**? Keep the Browser tab open. To return, switch back to your institution’s Browser and choose **Signed-in account → Profile**. If help there is text only, open the handbook supplied by your site separately. You can start here without a selected Datastore, a Study or a download. If you just received a decision, [read the outcome](access.md#after-approval) and [check current permissions](access.md#current-permissions).
+
+| What you have | Where to go next |
+| --- | --- |
+| No software | Check [platform support](compatibility.md), prepare [WSL2](wsl.md), then [choose your tools](handoff.md) and [find or install the Client](client.md). |
+| Tools or a Client already installed | [Identify the command](handoff.md#choose-your-command), run the [offline checks](handoff.md#check-workstation-readiness) and [confirm the Client](client.md#find-an-existing-client). No reinstall needed. |
+| An existing inventory (your private list of settings) | [Return to your project](workspace.md#return-to-your-project), [confirm the Client is trusted](client.md#find-an-existing-client) and [check the entry](check.md). Keep manual entries manual. |
+| No download option, or an administrator’s `client.toml` | [Get or use administrator settings](inventory.md#administrator-settings). This is the normal route for v0.19.0. |
+| A personal file from an enabled site | See [first import](inventory.md#import-settings) or [refresh a signed entry](inventory.md#refresh-settings). These routes are conditional, not available for v0.19.0. |
+| Updating or recovering settings | [Identify the entry](inventory.md#use-an-existing-entry-first), [update a manual entry](inventory.md#correct-or-update-manual-settings) or [recover from an interruption](help.md#configuration-recovery). |
+| Checked settings | [Verify Datastore access](qualify.md) with a separate sign-in. Then [open a Session](shell.md) for permitted work and [sign out](cleanup.md). |
+
+**Which settings?** Personalised Browser downloads are required for the upcoming **v0.19.1** release, but each site must opt in separately. They are unavailable in **v0.19.0**. [Check versions and site approval](compatibility.md#workstation-and-client-versions) before choosing a route.
+
+**Check your edition.** Production follows the released handbook. Development can describe newer tools or Browser screens. If a step is missing or differs, confirm the approved version with [site support](help.md#ask-for-help-safely) rather than switching software to match an example.
 
 ## Start in your project workspace
 
-A **project workspace** is the folder where you keep the instructions, code and tests for one project. Open your terminal there whenever you work on the project, whether you work alone or with an AI agent. Keep the workstation tools in a separate folder and reuse them across projects.
-
-1. Prepare your terminal **once**. Follow only the instructions for your computer: [Windows with WSL2](wsl.md) or [Apple Silicon Mac](mac.md).
-2. [Create or open a workspace](workspace.md). This handbook uses `~/tre-work/visit-summary` throughout. You can start with notes and synthetic examples without a Client or a login.
-3. [Get the workstation tools](handoff.md) and check them from your project folder. **For offline work, stop here.**
-4. For live access, [find or install the Client](client.md), [configure a Deployment](inventory.md) and [check the settings](check.md). **Your folder never selects a Deployment.**
+[Create or open a project folder](workspace.md) for your code and tests. For example, plan a monthly visit summary using made-up visits. A folder never selects a Deployment. Add the workstation tools only when you need the commands.
 
 ## How the parts fit together
 
-Most people use **one Deployment**: their institution's official Trusted Research Environment. If you collaborate with another institution, develop or test AHRI-TRE, or have another reason to work across environments, you may have access to more than one Deployment.
-
-You install the **Client** on your computer. It connects you to a Deployment, which provides access to one or more **Datastores**. The same access rules apply whether you work from a terminal or the TRE Browser.
+The **Browser** identifies you for web tasks. On your computer **tre-use** reads your settings and runs the **Client**, the software that connects to the **Trusted runtime** where work is performed. Neither installing software nor saving settings signs you in.
 
 <figure class="workstation-map">
   <div class="workstation-flow">
@@ -26,32 +43,13 @@ You install the **Client** on your computer. It connects you to a Deployment, wh
   <figcaption>One Deployment can serve several Datastores. Each Session connects you to one Datastore.</figcaption>
 </figure>
 
-Your **Deployment inventory** is a private address book on your computer. An entry tells the Client where you intend to connect and which identities to expect. Adding an entry does not create an account or grant access.
-
-When you sign in, the Deployment authenticates you. To start work, you choose an **Execution profile**. It selects the Datastore for your **Session**. The Deployment checks your access before opening the Session.
+For live work, sign in to the Runtime through the Client. An **Execution profile** selects a **Datastore**, a collection with its own access rules. The service checks admission (whether you can enter) when you open a **Session**. Permission to use a particular Study or perform an operation is a separate question.
 
 ## What you can do
 
-- **Prepare your computer.** Install the tools, configure a Deployment and check your setup without signing in.
-- **Verify access.** Test a connection from sign-in to sign-out without printing Study names.
-- **Work interactively.** Open a Session and reuse it for several commands before signing out.
-- **Automate a task.** Run a single command or return structured results for another program. Workflows that sign you in still require you to complete that step.
-- **Check a Deployment you administer.** Inspect its status without opening a Datastore Session. This requires separate administrative access.
+See [interactive work](shell.md), [repeatable workflows](automation.md), [governed transformations](transformation.md) and [safe AI assistance](disclosure.md).
 
-## Where to start
-
-| If you want to… | Read… |
-| --- | --- |
-| Set up a computer | [Windows with WSL2](wsl.md) or [Apple Silicon Mac](mac.md) |
-| Check a new computer | [Run doctor](handoff.md#check-workstation-readiness) |
-| Connect for the first time | [Find or install the Client](client.md), then [configure a Deployment](inventory.md) |
-| Test your access | [Verify Datastore access](qualify.md) |
-| Work in a terminal | [Open a shell and a Session](shell.md) and [leave safely](cleanup.md) |
-| Use results in another program | [Run a command or workflow](automation.md) |
-| Use an AI agent | [Try example prompts](agent.md) |
-| Decide what an agent may see | [Check the disclosure rules](disclosure.md) |
-| Work with High-risk Datasets | [Prepare a governed transformation](transformation.md) |
-| Check a Deployment you administer | [Check Deployment status](status.md) |
+If you are stuck, [find your last successful step](help.md) before retrying.
 
 ## Reading the examples
 

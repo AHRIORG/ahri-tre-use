@@ -55,7 +55,7 @@ Before approving a write, review these items together:
 - **Source:** retrievable Git revision, relative file path, SQL, any named views, parameters and tests. Keep the actual data out of Git. Review changes before committing.
 - **Effect:** the request creates a version. The result of this SQL operation is **always High**, even for an aggregate or when every input is Low.
 
-> **Important:** The native Client's `--source-file` identifies the source for provenance. It does **not** read that file as the SQL to execute or check that it matches `--sql`. A `committed` label alone is not proof of that match. Verify the actual request against the approved revision. If you can't establish the source, stop before submitting governed work.
+> **Important:** The native Client's [global `--source-file` option](https://ahriorg.github.io/ahri-tre-rs/stable/book/cli/manual.html#code-provenance) identifies the source for provenance. It does **not** read that file as the SQL to execute or check that it matches `--sql`. A `committed` label alone is not proof of that match. Verify the actual request against the approved revision. If you can't establish the source, stop before submitting governed work.
 
 A host path or a copied SQL file alone won't preserve Git identity inside the current WSL isolation. Don't expose your whole project or `.git` directory to work around this. Use an approved procedure that preserves source identity, or stop after preparing the plan.
 
@@ -65,6 +65,12 @@ A host path or a copied SQL file alone won't preserve Git identity inside the cu
 
 **Planned for the workstation:** automatic validation of committed source, a reviewable plan and submission bound to that plan. This example ends at preparation. It does not submit a transformation. Consult the [native CLI manual](https://ahriorg.github.io/ahri-tre-rs/stable/book/cli/dataset.html) matching your release before using the native workflow.
 
-After an authorized submission, match the Transformation ID, source information and input and output versions to the reviewed plan. Keep a private receipt. The Deployment's recorded lineage is authoritative. The new High version can feed another authorized transformation, but success does not permit preview or download. Reclassification is a separate decision for the Study custodian.
+After an authorized submission, use the [Transformation listing](https://ahriorg.github.io/ahri-tre-rs/stable/book/cli/transformation.html) in the verified Session with the **Output Study** explicitly selected. For example, substitute your approved Study and Session:
+
+```bash
+ahri-tre --non-interactive --session my-check --study 'Visit Example' transformation list --format json
+```
+
+Then match the Transformation ID, source information and input and output versions to the reviewed plan. Keep a private receipt. The Deployment's recorded lineage is authoritative. The new High version can feed another authorized transformation, but success does not permit preview or download. Reclassification is a separate decision for the Study custodian.
 
 **If the response is lost, don't resubmit automatically.** The write may have succeeded. Check the output versions and transformation records with the responsible person first. [Close the Session and sign out](cleanup.md) when you finish.

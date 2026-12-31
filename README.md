@@ -4,12 +4,28 @@
 [![Handbook: development](https://img.shields.io/badge/handbook-development-007ec6)](https://ahriorg.github.io/ahri-tre-use/dev/book/)
 
 **Production** follows the latest GitHub release. **Development** follows `main`.
-Until the first release, use Development or [read the source](docs/book/src/index.md).
+The [researcher handbook](docs/book/src/index.md) is the starting point for
+working with an AHRI Trusted Research Environment (TRE). Development may
+describe features that your site has not approved.
 
-Use these tools to connect to an AHRI Trusted Research Environment (TRE) from
-WSL2 on AMD64 or macOS on Apple Silicon. Check your configuration, verify
-Datastore access, open an interactive shell or run a repeatable workflow.
-Use the TRE Browser for routine exploration of Studies and Datasets.
+## Start here
+
+- [Explore the Browser and request access](docs/book/src/access.md) without installing software.
+- [Prepare a project offline](docs/book/src/workspace.md) with fictional examples.
+- [Set up or return to a workstation](docs/book/src/index.md#workstation-setup).
+  Check existing tools and settings before installing anything.
+
+The first signed catalogue lists Linux Client 0.19.0 for WSL2 AMD64, not
+Apple Silicon. A public clone can support manual workflows but isn't the
+[verified installer route](docs/book/src/handoff.md). For v0.19.0 use
+[administrator settings](docs/book/src/inventory.md#administrator-settings),
+not a personal Browser download. Personalised downloads are **required for
+the upcoming v0.19.1 release**, not available on v0.19.0. Each site must
+separately approve and enable them. Neither software nor settings grant access.
+
+The tagged v0.1.0 handbook predates the Profile destinations and signed
+commands. If a link opens the wrong section or the editions differ, ask for
+the matching approved instructions; don't switch channels to enable a feature.
 
 ## Workstation versions
 
@@ -18,31 +34,9 @@ workstation tools and handbook, independently of the [native Client](docs/book/s
 For a reproducible checkout use the tag of a [published release](https://github.com/AHRIORG/ahri-tre-use/releases),
 not `main`, which can contain unreleased changes. See the [changelog](CHANGELOG.md).
 
-## Start here
-
-Read the [Workstation Handbook](docs/book/src/index.md) or browse its
-[contents](docs/book/src/SUMMARY.md). To check this computer offline,
-install Git, Bash and `jq`, then run:
-
-```bash
-git clone https://github.com/AHRIORG/ahri-tre-use.git
-cd ahri-tre-use
-./scripts/tre-use doctor
-./scripts/tre-use list
-```
-
-[Doctor](docs/book/src/handoff.md#check-workstation-readiness) checks local prerequisites
-and looks for Client packages without choosing one. A missing Client and an empty
-inventory are normal on a new workstation. Neither command needs GitHub credentials,
-a Client login or a connection to a Deployment.
-
-For live work, [obtain a compatible native Client](docs/book/src/client.md)
-and [configure a Deployment](docs/book/src/inventory.md) using trusted settings.
-This repository does not contain the native binaries, credentials or Deployment
-configuration. Downloading these tools does not grant access to data.
-
 | Task | Guide |
 | --- | --- |
+| Choose or update settings | [Configure a Deployment](docs/book/src/inventory.md) or [recover an interrupted change](docs/book/src/help.md#configuration-recovery) |
 | Check local settings | [Check this computer](docs/book/src/check.md) |
 | Verify a login and Session | [Verify Datastore access](docs/book/src/qualify.md) |
 | Work interactively | [Open a shell](docs/book/src/shell.md) and [clean up](docs/book/src/cleanup.md) |
