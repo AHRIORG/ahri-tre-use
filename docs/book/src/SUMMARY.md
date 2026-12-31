@@ -28,6 +28,7 @@
 - [Run a command or workflow](automation.md)
 - [Decide what to share with an agent](disclosure.md)
 - [Work with an AI agent](agent.md)
+- [Work in a shared native Session](shared.md)
 - [Prepare a governed transformation](transformation.md)
 
 # Maintain your setup

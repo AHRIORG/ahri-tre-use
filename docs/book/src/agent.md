@@ -1,6 +1,8 @@
 # Work with an AI agent
 
-Start in your [project workspace](workspace.md) and [check what you can share](disclosure.md). These conversations use a fictional project called `visit-summary`. They work as instructions for a general-purpose agent; they don't require an AHRI-TRE skill. The replies illustrate what to expect, not actual results from your computer.
+For independent authenticated commands, use the experimental [shared native Session](shared.md). Start with “Check the live Session for `research`, list visible Studies and tell me what you actually verified.” The private `qualify` example below tests access once; it does not leave a Session for the agent.
+
+Start in your [project workspace](workspace.md) and [check what you can share](disclosure.md). These conversations use a fictional project called `visit-summary`. They work as instructions for a general-purpose agent; the [AHRI-TRE skill](workspace.md#install-the-optional-ahri-tre-skill) is optional. The replies illustrate what to expect, not actual results from your computer.
 
 ## Is my workstation ready?
 

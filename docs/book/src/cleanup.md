@@ -1,5 +1,7 @@
 # Close a Session and exit
 
+**Connected with `tre-use connect`?** Use [disconnect](shared.md#finish-or-recover) in the host workspace instead of these manual steps.
+
 These instructions are for a **manual** `[tre-use:example] $` shell. A successful `qualify` or `workflow` has already cleaned up. Do not run extra cleanup from another terminal.
 
 Stay in the original shell. Run **one command at a time**, checking success before continuing. Skip any resource you did not open. If you neither signed in nor started a daemon, go straight to `exit 0`. If login succeeded but the daemon never started, log out and skip daemon shutdown. If you are unsure what started, [check with support](help.md#interrupted-cleanup) before exiting.

@@ -19,7 +19,7 @@ command -v python3 curl openssl
 python3 --version
 ```
 
-Expect one path per tool. The second line checks additional installer tools. Use Python 3.9 or newer for the installer. Only a public checkout needs Git (`git --version`). `bwrap` is the command provided by **bubblewrap**. It gives each workstation task its own temporary space so it won't reuse a different login.
+Expect one path per tool. The second line checks additional installer tools. Use Python 3.9 or newer for the installer. Only a public checkout needs Git (`git --version`). `bwrap` is the command provided by **bubblewrap**. It provides temporary isolation for `run`, `shell`, `workflow` and `qualify`. The experimental [shared route](shared.md) uses the registered host directly and needs Python 3.9+.
 
 If tools are missing on Ubuntu, and you are allowed to install software, run:
 

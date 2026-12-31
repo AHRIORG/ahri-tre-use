@@ -129,7 +129,11 @@ Preview is not a reservation: the catalogue is fetched again. The offline tests 
 - **Scripts:** stage under `~/.local/share/ahri-tre-use/installer`, use a
   digest-named tree and atomically replace only the managed `~/.local/bin/tre-use`
   launcher. The launcher invokes the real script by path so relative helpers
-  still work. The archive contains the reviewed scripts, not `install.py`;
+  still work. For shared-workspace delivery include `scripts/lib/workspace.py`
+  and `scripts/skills/ahri-tre/SKILL.md` together in the reviewed file set.
+  The installer also recognizes older exact layouts. A launcher or previous
+  project copy alone does not prove the new commands or skill are available.
+  The archive contains the reviewed scripts, not `install.py`;
   the installer copies its own authenticated bytes into that tool tree for
   later catalogue checks by `tre-use import` and `refresh`. Both use the same
   91-day maximum. The separate connection download still expires after one hour.

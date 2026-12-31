@@ -2,7 +2,8 @@
 
 The workstation provides `./scripts/tre-use doctor`, `list`, `check NAME`, `status NAME`,
 `qualify NAME DATASTORE`, `shell NAME`, `run NAME -- COMMAND [ARG ...]` and
-`workflow NAME list-studies --datastore DATASTORE`.
+`workflow NAME list-studies --datastore DATASTORE`, plus the experimental
+[shared host route](contracts/shared-workspace.md).
 For authentication and live Datastore access use the [workstation procedures](book/src/index.md).
 
 ## What belongs in this repository
@@ -33,14 +34,20 @@ separate agent approval. Keep High content in the Trusted runtime; a field
 labelled metadata may still contain protected observations. See the
 [disclosure guide](book/src/disclosure.md) and [example requests](book/src/agent.md).
 
+For independent agent calls, `connect` establishes continuity in the registered
+native environment. `session status`, `exec` and `disconnect` use that same
+host from the project, not a persistent bubblewrap process or a new broker.
+Bash and jq select and check the inventory; isolated-mode Python handles the
+routing journal, process lifetime and control JSON. The native CLI handles work.
+
 For [governed work](book/src/transformation.md), distinguish the project Git
 revision from the workstation release and Client version. A local source path
 alone does not cross WSL isolation. A file-only mount lacks Git context, and
 `--source-file` does not bind the submitted SQL to the identified file. Do not
-mount the user's entire workspace. The planned submission workflow must derive
-its request from the reviewed revision, bind exact input versions and target,
-require user approval, and verify native lineage. On an uncertain outcome,
-reconcile before any retry. Current tools do not implement this workflow.
+mount the user's entire workspace. In shared mode, run the native command from the actual
+project. Match the SQL to the reviewed revision, pin inputs and target, and verify
+native lineage. Use adds no approval or source-validation layer. Reconcile any
+uncertain outcome before a retry.
 
 ## Choosing a Deployment
 

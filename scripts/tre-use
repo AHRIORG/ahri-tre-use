@@ -2,6 +2,11 @@
 set -euo pipefail
 usage() {
   echo 'Usage: tre-use --version
+       tre-use install-skill
+       tre-use connect DEPLOYMENT --datastore KEY --execution-profile PROFILE
+       tre-use session status DEPLOYMENT [--format json]
+       tre-use exec DEPLOYMENT [--native] -- ARG ...
+       tre-use disconnect DEPLOYMENT [--forget]
        tre-use import DEPLOYMENT FILE --origin HTTPS_ORIGIN
        tre-use refresh DEPLOYMENT FILE
        tre-use doctor [--client-root DIR] [--show-paths] [--format text|json]
@@ -18,6 +23,12 @@ case $0 in
   */*) scripts=$(cd "${0%/*}" && pwd) ;;
   *) scripts=$PWD ;;
 esac
+workspace=false
+if [[ ${1:-} == session ]]; then
+  [[ ${2:-} == status ]] || usage
+  shift 2
+  set -- session-status "$@"
+fi
 operation=${1:-}
 selected=''
 case ${1:-} in
@@ -25,6 +36,22 @@ case ${1:-} in
     [[ $# == 1 ]] || usage
     version=$(<"$scripts/../VERSION")
     printf 'tre-use %s\n' "$version"
+    exit 0 ;;
+  install-skill)
+    [[ $# == 1 ]] || usage
+    umask 077
+    for dir in .agents .agents/skills; do
+      if [[ -L $dir ]]; then
+        echo "Refusing linked directory: $dir" >&2
+        exit 1
+      fi
+      [[ -d $dir ]] || mkdir "$dir"
+    done
+    # Claim a fresh directory; never merge into an existing skill.
+    dest=.agents/skills/ahri-tre
+    mkdir "$dest"
+    cp "$scripts/skills/ahri-tre/SKILL.md" "$dest/"
+    echo "Installed $dest/SKILL.md in this workspace."
     exit 0 ;;
   import|refresh)
     [[ ${2:-} =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ && -n ${3:-} ]] || usage
@@ -48,7 +75,7 @@ case ${1:-} in
       shift
     fi ;;
   list) shift ;;
-  check|status|qualify|workflow|shell|run)
+  check|status|qualify|workflow|shell|run|connect|session-status|exec|disconnect)
     [[ ${2:-} =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]] || usage
     selected=$2
     shift 2 ;;
@@ -77,7 +104,9 @@ if [[ $operation == status ]]; then
   esac
 fi
 format=text
-if [[ $operation == run ]]; then
+if [[ $operation == connect || $operation == session-status || $operation == exec || $operation == disconnect ]]; then
+  workspace=true
+elif [[ $operation == run ]]; then
   [[ ${1:-} == -- && -n ${2:-} && $2 != -* ]] || usage
   shift
 elif [[ $# != 0 ]]; then
@@ -135,6 +164,20 @@ result=$(entries | jq -s --arg selected "$selected" '
   elif $selected != "" then
     (map(select(.name == $selected))[0]) // {ok:false,error:"unknown Deployment"}
   else {ok:true,data:{deployments:sort_by(.name) | map(del(.deployment_id))}} end')
+if [[ $workspace == true ]]; then
+  # Prevent cooperating installer changes during a host call, including login.
+  installer_lock="$HOME/.local/share/ahri-tre-use/installer/lock"
+  if [[ -f $installer_lock ]]; then
+    exec 7<"$installer_lock"
+    shared_lock 9<&7 || { echo 'Client installer busy.' >&2; exit 1; }
+  fi
+  jq -e '.client' >/dev/null <<<"$result" || { echo 'Check Deployment inventory and Client selection.' >&2; exit 1; }
+  source "$scripts/lib/check.sh"
+  checked=$(check_local client-only)
+  if ! jq -e .ok >/dev/null <<<"$checked"; then jq -r .error <<<"$checked" >&2; exit 1; fi
+  # Leave the native command's stdin intact. Never put inventory on argv.
+  exec python3 -IB "$scripts/lib/workspace.py" "$operation" "$@" 8<<<"$result"
+fi
 if [[ -n $selected ]] && ! jq -e 'has("error")' >/dev/null <<<"$result"; then
   if [[ $operation == status ]]; then
     source "$scripts/lib/status.sh"

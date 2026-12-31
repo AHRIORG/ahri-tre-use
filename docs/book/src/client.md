@@ -67,7 +67,7 @@ After confirming the physical path, check only that trusted package:
 "$TRE_USE" doctor --client-root "$client_root" --show-paths
 ```
 
-Expect the selected Client version and physical directory, with no failures. This does not save a selection or authenticate the original download. WSL2 uses isolated environments, not a running host daemon. In the [Mac development route](mac.md), explicit selection can run native registration and idle checks; automatic discovery never does.
+Expect the selected Client version and physical directory, with no failures. This does not save a selection or authenticate the original download. On WSL2 this check uses isolated environments, not a running host daemon. The [shared route](shared.md) separately checks host registration. In the [Mac development route](mac.md), explicit selection can run native registration and idle checks; automatic discovery never does.
 
 **Next:** If already configured, [check your entry](check.md). Otherwise [choose the settings route](inventory.md) for your site. For v0.19.0 use [administrator settings](inventory.md#administrator-settings) with the confirmed physical path and version. Installation alone does not grant access.
 

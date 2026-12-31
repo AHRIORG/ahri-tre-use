@@ -6,7 +6,7 @@ check_error() {
 
 # Only run the two local metadata/diagnostic commands. Do not use a PATH Client.
 probe() {
-  if [[ $platform == 'Linux x86_64' ]]; then
+  if [[ $platform == 'Linux x86_64' && ${workspace:-false} != true ]]; then
     CLIENT_ROOT="$package" CLIENT_CONFIG="$bootstrap" "$scripts/isolated-client" --offline \
       scripts/tre --non-interactive "$@" --format json
   else
@@ -55,14 +55,20 @@ check_local() {
     for exe in ahri-tre ahri-tred; do
       [[ -f $package/bin/$exe && -x $package/bin/$exe ]] || check_error 'Client executables missing'
     done
+    if [[ ${workspace:-false} == true ]]; then
+      # The native registration helper checks the exact physical installation,
+      # host owner, systemd/tmpfs (Linux) and private credential directory.
+      AHRI_TRE_PREFIX="$package" /bin/bash "$package/share/ahri-tre/client-credential-directory.sh" \
+        check "$(id -un)" "$package" </dev/null >/dev/null 2>&1 || check_error 'Check registered host Client setup'
+    fi
     local report
     version=$(jq -r .client.version <<<"$result")
-    report=$(probe version 2>/dev/null) || check_error 'cannot run Client version locally'
+    report=$(probe version </dev/null 2>/dev/null) || check_error 'cannot run Client version locally'
     jq -es --arg version "$version" --arg target "$target" '
       length == 1 and (.[0] | .ok == true and .data.program == "ahri-tre" and
         .data.version == $version and .data.target_platform == $target)
     ' >/dev/null 2>&1 <<<"$report" || check_error 'Client version or platform mismatch'
-    report=$(probe doctor --strict 2>/dev/null) || check_error 'Client diagnostics failed'
+    report=$(probe doctor --strict </dev/null 2>/dev/null) || check_error 'Client diagnostics failed'
     jq -es 'length == 1 and (.[0] | .ok == true and .data.strict_mode == true and
       .data.runtime_context == "local_only" and .data.overall_status == "ok")
     ' >/dev/null 2>&1 <<<"$report" || check_error 'Client diagnostics failed'

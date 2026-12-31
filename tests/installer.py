@@ -344,6 +344,13 @@ echo changed > "$3/current/bin/ahri-tre"
         self.doc['clients'] = {}
         self.cli('--apply')
         self.assertTrue(self.command.is_file())
+        project = self.home / 'project'
+        project.mkdir()
+        subprocess.run([self.command, 'install-skill'], cwd=project, env=self.env, check=True)
+        helper = next(self.home.glob('.local/share/ahri-tre-use/installer/tools-*/scripts/lib/workspace.py'))
+        self.assertEqual(helper.read_bytes(), (ROOT / 'scripts/lib/workspace.py').read_bytes())
+        skill = 'skills/ahri-tre/SKILL.md'
+        self.assertEqual((project / '.agents' / skill).read_bytes(), (ROOT / 'scripts' / skill).read_bytes())
         self.cli('--client', '1.2.3', '--apply', error='withdrawn')
         self.assertNotIn('/client-v', (self.stage / 'requests').read_text())
         self.assertFalse((self.home / 'called').exists())

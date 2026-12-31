@@ -42,6 +42,7 @@ not `main`, which can contain unreleased changes. See the [changelog](CHANGELOG.
 | Work interactively | [Open a shell](docs/book/src/shell.md) and [clean up](docs/book/src/cleanup.md) |
 | Automate commands | [Run a command or workflow](docs/book/src/automation.md) |
 | Start a research project | [Set up a workspace](docs/book/src/workspace.md) and [work with an AI agent](docs/book/src/agent.md) |
+| Run independent agent commands | [Experimental shared native Session](docs/book/src/shared.md) (live qualification pending) |
 | Prepare SQL for High-risk Datasets | [Disclosure rules](docs/book/src/disclosure.md) and [governed transformations](docs/book/src/transformation.md) |
 | Check an installation you administer | [Deployment status](docs/book/src/status.md) |
 

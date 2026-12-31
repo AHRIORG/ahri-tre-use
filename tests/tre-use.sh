@@ -8,6 +8,25 @@ export HOME="$work/home with spaces"
 root="$HOME/.config/ahri-tre-use/deployments"
 [[ $(env -u HOME ./scripts/tre-use --version) == "tre-use $(<VERSION)" ]]
 if ./scripts/tre-use --version extra 2>/dev/null; then exit 1; fi
+# Offline project install: no inventory, home folder or existing skill required.
+command=$PWD/scripts/tre-use
+source_skill=$PWD/scripts/skills/ahri-tre/SKILL.md
+mkdir -p "$work/project folder" "$work/linked" "$work/other"
+(
+  cd "$work/project folder"
+  if "$command" install-skill extra 2>/dev/null; then exit 1; fi
+  [[ ! -e .agents ]]
+  env -u HOME "$command" install-skill
+  skill=.agents/skills/ahri-tre/SKILL.md
+  cmp "$source_skill" "$skill"
+  echo customized > "$skill"
+  if "$command" install-skill 2>/dev/null; then exit 1; fi
+  [[ $(<"$skill") == customized ]]
+  cd "$work/linked"
+  ln -s "$work/other" .agents
+  if "$command" install-skill 2>/dev/null; then exit 1; fi
+  [[ ! -e "$work/other/skills" ]]
+)
 list() { ./scripts/tre-use list "$@"; }
 list --format json | jq -e '. == {ok:true,data:{deployments:[]}}' >/dev/null
 [[ ! -e $root ]]

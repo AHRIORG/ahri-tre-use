@@ -1,5 +1,7 @@
 # Run a command or workflow
 
+For repeated calls from the project directory, use the experimental [shared native Session](shared.md). The one-shot commands below do not attach to that Session.
+
 Choose `run` for one trusted command, `workflow` for an end-to-end task with human sign-in, or [a shell](shell.md) for several commands using the same Session.
 
 ## Check the selected Client version
@@ -48,4 +50,29 @@ If the command fails, do not treat failure as zero results. [Confirm cleanup](he
 
 ## What about R or Python?
 
-You can develop scripts locally with fictional data. Python used by the installer is not a TRE analysis package. The [Rust binding status](https://ahriorg.github.io/ahri-tre-rs/dev/book/bindings.html#current-package-status) describes separately versioned packages; their tests do not establish compatibility with Client v0.19.0. No live R or Python procedure is qualified here. Use the [verified shell steps](shell.md) for CLI work, not an interpreter launched in another terminal.
+You can develop scripts locally with fictional data. Python used by the installer is not a TRE analysis package. The [Rust binding status](https://ahriorg.github.io/ahri-tre-rs/dev/book/bindings.html#current-package-status) describes separately versioned packages; their tests do not establish compatibility with Client v0.19.0. No live R or Python procedure is qualified here. Use the [verified shell steps](shell.md) or the experimental [shared route](shared.md) for CLI work.
+
+## Shared workspace examples
+
+Use a verified [shared connection](shared.md) and replace these fictional names. The first example streams CSV to stdout. It requires authorized Low-risk inputs. No global Study selector is needed for `query`.
+
+```bash
+inputs='[{"alias":"visits","asset":{"kind":"name","study":{"kind":"name","name":"Example"},"name":"visits","asset_type":"dataset"},"version":"1.0.0"}]'
+"$TRE_USE" exec research -- query --inputs "$inputs" \
+    --sql 'SELECT count(*) AS n FROM visits' --format csv --to -
+```
+
+**Write example, not a connectivity test.** Only for an authorized output and reviewed, committed SQL in `src/count.sql`. In the same Bash terminal, with `inputs` set as above, this creates a **High** version even for Low inputs. Compare the file, SQL, Git revision, destination and input versions before submission. Use the [transformation guidance](transformation.md) to check the result.
+
+```bash
+sql=$(cat src/count.sql) &&
+  "$TRE_USE" exec research -- --source-file src/count.sql --study 'Example Output' \
+    dataset transform --dataset counts --description 'Example counts' \
+    --inputs "$inputs" --sql "$sql" --max-rows 10000 --max-transfer-seconds 60 --format json
+```
+
+Shell command substitution trims trailing newlines. `--source-file` does not validate SQL equivalence. For a lost result, reconcile the output before any retry. [Disconnect](shared.md#finish-or-recover) when finished.
+
+### Language bindings
+
+Python (`ahri-tre-py`), R (`ahri-tre-r`) and Julia (`ahri-tre-jl`) are separate packages, not requirements for this CLI route. A compatible ABI 2 binding can in principle select the opening using `{"ref": ...}` around `data.session.session` from live status, in the same registered environment with matching bootstrap. Its own client registry need not see the CLI default. Verify native library, ABI, protocol and wrapper versions before use. No binding is qualified by the CLI examples.

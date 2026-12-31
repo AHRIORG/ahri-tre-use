@@ -68,6 +68,13 @@ def check_sources(home):
     chapters = set(re.findall(r'\]\(([^)]+\.md)\)', (SRC / 'SUMMARY.md').read_text()))
     if chapters != {p.name for p in SRC.glob('*.md')} - {'SUMMARY.md'}:
         raise SystemExit('Check chapter names in SUMMARY.md')
+    if CURRENT_BOOK:
+        skill = check_public(ROOT / 'scripts/skills/ahri-tre/SKILL.md')
+        shared = check_public(SRC / 'shared.md')
+        for form in ('connect', 'session status', 'exec', 'disconnect'):
+            for text in (skill, shared):
+                if f'"$TRE_USE" {form} ' not in text or '--native --' not in text:
+                    raise SystemExit(f'Missing shared workspace guidance: {form}')
     entry = home / '.config/ahri-tre-use/deployments/example'
     entry.mkdir(parents=True)
     for path in sorted(inputs):
