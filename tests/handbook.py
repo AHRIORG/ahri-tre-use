@@ -1,6 +1,7 @@
 """Check the public handbook offline. Never execute commands from Markdown."""
 
 from html.parser import HTMLParser
+import json
 import os
 from pathlib import Path
 import re
@@ -12,6 +13,8 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 BOOK = Path(os.environ.get('HANDBOOK_SOURCE', ROOT / 'docs/book'))
 SRC = BOOK / 'src'
+# The release workflow also builds older handbooks from a separate checkout.
+CURRENT_BOOK = BOOK.resolve() == (ROOT / 'docs/book').resolve()
 # Tripwires for known private material, not a substitute for publication review.
 PRIVATE = re.compile(
     r'/Users/|/home/|/mnt/[a-z]/|'
@@ -25,6 +28,30 @@ def check_public(path):
     if PRIVATE.search(text):
         raise SystemExit(f'Review possible private content in {path.name}')
     return text
+
+
+def check_settings_examples(text):
+    # Check the published examples as text. In particular, never let a test
+    # invoke a network command or feed answers to an interactive prompt.
+    sections = re.split(r'^## (.+)$', text, flags=re.M)
+    by_heading = dict(zip(sections[1::2], sections[2::2]))
+    expected = {
+        'Import settings': '"$TRE_USE" import example "$file" --origin https://browser.example.test',
+        'Refresh settings': '"$TRE_USE" refresh example "$file"',
+    }
+    for heading, example in expected.items():
+        section = by_heading.get(heading, '')
+        if 'conditional development' not in section.lower():
+            raise SystemExit(f'Missing development boundary: {heading}')
+        commands = [block.strip() for block in re.findall(r'```bash\n(.*?)```', section, re.S)]
+        if commands != [example]:
+            raise SystemExit(f'Check signed command and synthetic origin: {heading}')
+    manual = by_heading.get('Administrator settings', '')
+    records = re.findall(r'```json\n(.*?)```', manual, re.S)
+    if not records or any(json.loads(record).get('schema_version') != 1 for record in records):
+        raise SystemExit('Expected a manual v1 inventory example.')
+    if re.search(r'(?:tre-use|TRE_USE")\s+(?:import|refresh)\b', manual):
+        raise SystemExit('Keep manual inventory v1 separate from signed commands.')
 
 
 def check_sources(home):
@@ -43,6 +70,8 @@ def check_sources(home):
     entry.mkdir(parents=True)
     for path in sorted(inputs):
         text = check_public(path)
+        if CURRENT_BOOK and path == SRC / 'inventory.md':
+            check_settings_examples(text)
         if '{{#' in text:
             raise SystemExit(f'External includes are not allowed in {path.name}')
         for block in re.findall(r'```bash\n(.*?)```', text, re.S):
@@ -78,7 +107,7 @@ def check_output(site, chapters):
     # Browser links are external to the book. Renaming a heading and all its
     # internal links must not silently break Profile or approval guidance.
     # Production can be built from a tag that predates these destinations.
-    if BOOK.resolve() == (ROOT / 'docs/book').resolve():
+    if CURRENT_BOOK:
         for destination in (
             'index.html#workstation-setup',
             'access.html#after-approval',
@@ -86,6 +115,7 @@ def check_output(site, chapters):
             'inventory.html#administrator-settings',
             'inventory.html#import-settings',
             'inventory.html#refresh-settings',
+            'help.html#configuration-recovery',
         ):
             chapter, anchor = destination.split('#')
             page = pages.get(site / chapter)

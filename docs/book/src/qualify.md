@@ -16,11 +16,19 @@ The Client checks the Trusted runtime separately using the certificates in `clie
 
 ## Run the check
 
+Use the local name and [configured key](inventory.md#what-is-a-datastore-key), not a display name or UUID. Choose **one** command. With exactly one approved profile:
+
+```bash
+"$TRE_USE" qualify example research
+```
+
+With several, explicitly name the approved profile for this task:
+
 ```bash
 "$TRE_USE" qualify example research --execution-profile research-standard
 ```
 
-If the inventory lists exactly one profile for `research`, you can omit `--execution-profile research-standard`. Otherwise choose one explicitly. A profile selects a Datastore; it is not itself proof of the Datastore's identity.
+A profile selects a Datastore; it is not itself proof of the Datastore's identity.
 
 Keep the command running. Open the displayed sign-in link only in your trusted browser. Check the provider and account, complete authorization and return to the terminal. Never record the URL or bypass a certificate warning. Browser success alone is not the final result.
 
@@ -33,3 +41,12 @@ example / research (research-standard): Session verified, ping and Study list pa
 The check confirmed a live Session against the expected Deployment ID, Datastore key and ID, then ran a ping and Study listing. Success does not establish access to individual Studies or Datasets. There is no Session left to reuse.
 
 If the check fails or is interrupted, [confirm cleanup](help.md#interrupted-cleanup) before retrying. Do not launch another Client to force a logout.
+
+## Start work after qualification
+
+`qualify` proved you could sign in, enter that Datastore and run the checks **at that time**. It didn't leave you signed in. It doesn't tell you whether the Study list was empty, whether you can create Studies or whether you can read a particular resource. A creator with [no accessible Studies](access.md#current-permissions) can still pass if admitted and allowed to list. Creation and each data operation have their own checks.
+
+- For a one-time list, [run the Study discovery workflow](automation.md#list-visible-studies-once). Complete a new login. It opens and closes its own Session and can legitimately return `No visible Studies.` Treat returned names and IDs as private.
+- To work interactively, [open a shell](shell.md). The shell selects the Deployment only. Follow the separate login, Session and identity checks there, then [close and sign out](cleanup.md) yourself.
+
+Before using a Dataset, review the [Study conditions and version history](access.md#explore-a-study) and [Governance and Provenance](https://ahriorg.github.io/ahri-tre-rs/stable/book/governance-provenance.html). If permission changes, [stop and check access](help.md#connection-and-cleanup).

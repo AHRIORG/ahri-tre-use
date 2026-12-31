@@ -17,7 +17,7 @@
 
 # Connect
 
-- [Choose your settings and configure a Deployment](inventory.md)
+- [Configure or update a Deployment](inventory.md)
 - [Check this computer](check.md)
 - [Verify Datastore access](qualify.md)
 
@@ -32,7 +32,7 @@
 
 # Maintain your setup
 
-- [Troubleshoot a problem](help.md)
+- [Recover settings and troubleshoot](help.md)
 
 # Reference
 

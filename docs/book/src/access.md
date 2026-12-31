@@ -59,8 +59,8 @@ An unavailable list or permission is **unknown**, not a refusal or an empty resu
 
 ## From Profile to workstation setup
 
-[Set up your workstation](index.md#workstation-setup) even if you haven't chosen a Datastore or have no Studies. You can return to this handbook directly if Profile has no help link.
+[Set up your workstation](index.md#workstation-setup) even if you haven't chosen a Datastore or have no Studies. If your Browser shows **Set up your workstation**, look under **Already set up?** for returning-user guidance. You can return to this handbook directly if Profile has no help link.
 
-For **v0.19.0**, personal downloads are disabled. [Ask for administrator settings](inventory.md#administrator-settings). On other sites, **Profile → Workstation configuration** may appear if the service supports personal files. A missing option doesn't tell you why, or mean you were denied access. If the service reports temporary unavailability, check again later or ask the site team for the approved alternative.
+For **v0.19.0**, personal downloads are disabled. [Ask for administrator settings](inventory.md#administrator-settings). On an approved, enabled site, **Profile → Workstation configuration** may offer a personal file. Follow the conditional development guidance for [first import](inventory.md#import-settings) or [refresh of a signed entry](inventory.md#refresh-settings). A missing option doesn't tell you why, or mean you were denied access. If the service reports temporary unavailability, check again later or ask the site team for the approved alternative.
 
-When finished in the Browser, choose **Sign out**. If you also used a Client, [end that Session and sign out separately](cleanup.md).
+[Troubleshoot a missing or interrupted download](help.md#configuration-recovery). When finished in the Browser, choose **Sign out**. If you also used a Client, [end that Session and sign out separately](cleanup.md).

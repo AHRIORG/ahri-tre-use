@@ -30,6 +30,7 @@ not `main`, which can contain unreleased changes. See the [changelog](CHANGELOG.
 
 | Task | Guide |
 | --- | --- |
+| Choose or update settings | [Configure a Deployment](docs/book/src/inventory.md) or [recover an interrupted change](docs/book/src/help.md#configuration-recovery) |
 | Check local settings | [Check this computer](docs/book/src/check.md) |
 | Verify a login and Session | [Verify Datastore access](docs/book/src/qualify.md) |
 | Work interactively | [Open a shell](docs/book/src/shell.md) and [clean up](docs/book/src/cleanup.md) |

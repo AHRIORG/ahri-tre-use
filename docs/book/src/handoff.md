@@ -51,7 +51,7 @@ python3 -I install.py --apply
 
 ## Download the scripts once
 
-**Alternative, not an extra installer step.** If your site accepts a source checkout, use Git and its approved revision. For example, this public source release supports manual entries; it does not include the newer signed settings commands. No GitHub sign-in is required. Skip this if you already have a trusted checkout.
+**Alternative, not an extra installer step.** If your site accepts a source checkout, use Git and its approved revision. For example, this public source release supports manual entries; it does not include the newer signed settings commands and cannot list an inventory containing signed entries. Use the approved installer launcher for a mixed inventory. No GitHub sign-in is required. Skip this if you already have a trusted checkout.
 
 ```bash
 git clone --branch v0.1.0 https://github.com/AHRIORG/ahri-tre-use.git "$HOME/ahri-tre-use"

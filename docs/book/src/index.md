@@ -19,6 +19,7 @@ Coming from **Profile**? You can start here without a selected Datastore, a Stud
 | An existing inventory (your private list of settings) | [Return to your project](workspace.md#return-to-your-project), [confirm the Client is trusted](client.md#find-an-existing-client) and [check the entry](check.md). Keep manual entries manual. |
 | No download option, or an administrator’s `client.toml` | [Get or use administrator settings](inventory.md#administrator-settings). This is the normal route for v0.19.0. |
 | A personal file from an enabled site | See [first import](inventory.md#import-settings) or [refresh a signed entry](inventory.md#refresh-settings). These routes are conditional, not available for v0.19.0. |
+| Updating or recovering settings | [Identify the entry](inventory.md#use-an-existing-entry-first), [update a manual entry](inventory.md#correct-or-update-manual-settings) or [recover from an interruption](help.md#configuration-recovery). |
 | Checked settings | [Verify Datastore access](qualify.md) with a separate sign-in. Then [open a Session](shell.md) for permitted work and [sign out](cleanup.md). |
 
 **Check your edition.** Production follows the released handbook. Development can describe newer tools or Browser screens. If a step is missing or differs, confirm the approved version with [site support](help.md#ask-for-help-safely) rather than switching software to match an example.
