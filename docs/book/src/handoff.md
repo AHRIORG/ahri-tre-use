@@ -10,6 +10,8 @@
 
 For WSL2 AMD64, follow the [standalone Client procedure](https://ahriorg.github.io/ahri-tre-rs/stable/book/user-guide/installation.html#standalone-client-for-wsl2-amd64). Use its **workstation installer** link to a specific revision, not the later administration package. If the standalone section is missing, stop and ask your site for the approved instructions.
 
+For the [experimental shared Session](shared.md), use the independently verified workspace-capable installer and a signed catalogue listing matching tools and skill. The first catalogue's tools do **not** include this route. Check the tools revision at preview, not just the version number. If your guide points to the older installer or the catalogue still selects the original tools, stop and ask support. Never add missing files to an installed tree.
+
 Stay in this handbook for settings: older Rust instructions may mention a personal file, but v0.19.0 requires [administrator settings](inventory.md#administrator-settings). Check [WSL2 credential prerequisites](wsl.md#before-a-standalone-client-installation) before applying the Client. If a return link takes you to another edition, go back to the handbook you started with.
 
 1. Obtain the expected **SHA-256** (a fingerprint of the exact `install.py` file) from your organization through a separate trusted channel. A checksum beside a download is not an independent check.
@@ -103,7 +105,7 @@ With no directory specified, `doctor` discovers packages without running them or
 
 ## Signed settings prerequisites
 
-**Development only; not required for administrator settings.** Signed import and refresh need site approval, current trust information, verified tools and the exact approved active Client under the workstation installer. A checkout alone isn't enough. Neither command installs the Client.
+**Development only; not required for administrator settings.** Signed import and refresh need independently confirmed origin, current trust information, verified tools and the exact approved active Client under the workstation installer. A checkout alone isn't enough. Neither command installs the Client.
 
 In addition to the installer prerequisites, use Python 3.9+ with `cryptography` (Ed25519 support) and, before Python 3.11, `tomli`. Check the same isolated Python the commands use:
 

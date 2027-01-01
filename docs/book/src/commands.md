@@ -23,7 +23,7 @@ From your [project workspace](workspace.md#return-to-your-project), run `"$TRE_U
 
 ## Signed settings commands
 
-**Conditional development only, not for v0.19.0.** Personalised downloads are mandatory for the upcoming v0.19.1 release, subject to separate site opt-in. The v0.1.0 source tag lacks both commands. Use the verified installed launcher and exact active Client. These commands need network access and a private interactive terminal (all three streams). No JSON mode, unattended consent, installation, sign-in or Session. They can write local settings after verification and consent.
+**Conditional development only, not for v0.19.0.** Personalised downloads are mandatory for the upcoming v0.19.1 release, available by default on new installations unless disabled by the administrator. The v0.1.0 source tag lacks both commands. Use the verified installed launcher and exact active Client. These commands need network access and a private interactive terminal (all three streams). No JSON mode, unattended consent, installation, sign-in or Session. They can write local settings after verification and consent.
 
 | Arguments | Purpose |
 | --- | --- |

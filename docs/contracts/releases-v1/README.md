@@ -113,6 +113,24 @@ private build paths. Publish the approved
 assets before advancing the catalogue; update catalogue and signature together.
 If the network serves mismatched revisions, fail closed and retry later.
 
+## Shared-workspace delivery
+
+The immutable installer at Use `87c0143ef14f782c90262c73bef46e5177c7e8da`
+accepts both historical layouts and the workspace layout. The old `b213b2e1`
+installer rejects the latter. Authenticate the new bootstrap independently;
+no compatibility fallback or in-place script edits. The matching tools archive
+contains `LICENSE`, `VERSION` and the tracked `scripts/` tree from the reviewed
+revision, including the workspace module and project skill. Test the actual
+archive with the matching bootstrap in a clean account. Verify both the installed
+helper and the copied project skill against that revision.
+
+Catalogue 1 still selects earlier tools. Before claiming delivery, publish the
+reviewed tools and sidecar, advance the signed catalogue without changing the
+Linux Client 0.19.0 identity, and verify a fresh preview and installation. Retain
+the exact new catalogue digest with each Server generation. Publish the matching
+handbook including the seven Browser headings, shared route and recovery before
+exposing Production Browser links. A local build proves none of those public steps.
+
 ## Prototype and restart rules
 
 Run `python3 -I install.py --check` from a trusted checkout for a local tool

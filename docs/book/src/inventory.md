@@ -153,7 +153,7 @@ If you can't confirm which copy is correct, stop and [ask support](help.md#ask-f
 
 ## Import settings
 
-**Conditional development only — not available for v0.19.0.** [Check the upcoming v0.19.1 requirements](compatibility.md#workstation-and-client-versions). Use this for a **new** Deployment on this computer only when your site explicitly approves personal downloads and the software combination. Otherwise use [administrator settings](#administrator-settings). A visible button or a working command isn't approval. Never use a preview sample or test fixture.
+**Conditional development only — not available for v0.19.0.** [Check the upcoming v0.19.1 requirements](compatibility.md#workstation-and-client-versions). Use this for a **new** Deployment on this computer when downloads are available and the software combination is supported. Otherwise use [administrator settings](#administrator-settings). A visible button does not verify the file or grant access. Never use a preview sample or test fixture.
 
 **Already downloaded `workstation.tre`?** Keep it private. You have **one hour from issue** to finish verification and save, not one hour from opening it. If you need more time, obtain a fresh file. Neither import nor refresh installs software, signs you in, opens a Session or grants access.
 
@@ -204,7 +204,7 @@ A physical Client change matters even at the same version: the saved entry point
 
 ### In the Browser
 
-1. [Sign in](access.md#sign-in-to-the-browser). Open **Signed-in account → Profile**, verify your ORCID iD and open **Workstation configuration**. Compare the displayed Browser HTTPS origin with the address your site provided independently. No selected Datastore is needed. Personalised downloads require an approved, enabled site. Eligibility depends on current Datastore admission, site policy, readiness and an allowed profile, not a minimum number of Studies. If unavailable, [check the site options](help.md#configuration-recovery).
+1. [Sign in](access.md#sign-in-to-the-browser). Open **Signed-in account → Profile**, verify your ORCID iD and open **Workstation configuration**. Compare the displayed Browser HTTPS origin with the address your site provided independently. No selected Datastore is needed. No separate download approval is needed. An administrator can disable downloads. Eligibility depends on current Datastore admission, site policy, readiness and an allowed profile, not a minimum number of Studies. If unavailable, [check the site options](help.md#configuration-recovery).
 2. Select **1–128** eligible Datastores for this Deployment. For identical names, compare the displayed UUIDs with the site team. Don't guess by order. This selection doesn't switch the Datastore you're browsing.
 3. The offer expires after **120 seconds**. Download can pause a little earlier. Choose **Refresh choices** when prompted. Checks survive only if the login, revision and every selected ID and label still match. Review the selection and count again. This button doesn't download a file or refresh your inventory.
 4. Press **Download workstation configuration** once. The service rechecks each selected Datastore separately. A denial at any final check rejects the whole selection; a later withdrawal may not stop delivery. A file is not proof of current admission. **Download started** means check Downloads, not that a file was saved. If the Browser labels it a preview sample, delete it without importing. Sign out of the Browser when finished.

@@ -100,8 +100,7 @@ rather than linking to a private candidate revision.
   foreground without changing the fixture. Web archive on Node 24: contract
   check (132 fixtures) and 413 tests passed; DOM canvas warnings are not
   screen-reader evidence.
-- **Personalised downloads are mandatory for v0.19.1**, with independent
-  site opt-in. Neither administrator setup nor disabled-site tests replace
+- **Personalised downloads are mandatory for v0.19.1**, with default availability for admitted researchers unless disabled by the administrator (1 January product decision). Neither administrator setup nor disabled-site tests replace
   packaged and installed proof. RS-2 still needs published navigation,
   approved builds, current trust and catalogue, clean native WSL2 AMD64 and
   separately approved Apple Silicon checks, two identities and two Datastores

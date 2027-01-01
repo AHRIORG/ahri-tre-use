@@ -24,7 +24,7 @@ Coming from **Profile**? Keep the Browser tab open. To return, switch back to yo
 | Updating or recovering settings | [Identify the entry](inventory.md#use-an-existing-entry-first), [update a manual entry](inventory.md#correct-or-update-manual-settings) or [recover from an interruption](help.md#configuration-recovery). |
 | Checked settings | [Verify Datastore access](qualify.md) with a separate sign-in. Then [open a Session](shell.md) for permitted work and [sign out](cleanup.md). |
 
-**Which settings?** Personalised Browser downloads are required for the upcoming **v0.19.1** release, but each site must opt in separately. They are unavailable in **v0.19.0**. [Check versions and site approval](compatibility.md#workstation-and-client-versions) before choosing a route.
+**Which settings?** Personalised Browser downloads are required for the upcoming **v0.19.1** release, and intended to be available by default to signed-in researchers with current Datastore admission unless the administrator disables them. They are unavailable in **v0.19.0**. [Check versions and availability](compatibility.md#workstation-and-client-versions) before choosing a route.
 
 **Check your edition.** Production follows the released handbook. Development can describe newer tools or Browser screens. If a step is missing or differs, confirm the approved version with [site support](help.md#ask-for-help-safely) rather than switching software to match an example.
 

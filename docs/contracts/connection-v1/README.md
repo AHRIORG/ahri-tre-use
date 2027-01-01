@@ -5,8 +5,8 @@ Import and refresh do not establish a Runtime login. Disconnect before changing
 settings or Client installations; no Session reference belongs in the handoff.
 
 **Development agreement; cross-project qualification pending.** Personalised
-Browser downloads are mandatory for the upcoming v0.19.1 release, with separate
-site opt-in. They are unavailable in v0.19.0: use
+Browser downloads are mandatory for the upcoming v0.19.1 release, defaulting to available for
+authenticated, admitted researchers unless disabled by an administrator. They are unavailable in v0.19.0: use
 [administrator settings](../../book/src/inventory.md#administrator-settings).
 
 The installer pins a catalogue verification key. That key does not authorize
@@ -85,8 +85,9 @@ The Deployment owner publishes only [current trust metadata](trust.example.json)
 `issuer` (canonical Browser origin), `deployment_id`, `revision`, `signer` (32 raw
 Ed25519 public-key bytes in standard padded Base64), `bootstrap_sha256` and
 `client_version`. No Datastore list, personal identity or Runtime endpoint. This
-**unauthenticated** read requires site approval before adoption. If unacceptable, agree a separately provisioned current trust source
-before enabling import, not trust-on-first-use from the download.
+**unauthenticated** read is part of the default design, subject to institutional
+Governance and Security review. If this disclosure is unacceptable, disable downloads.
+Never use trust-on-first-use from the download.
 
 Require a fresh, non-cached response at import and refresh. Match the known
 origin and, for refresh, the pinned Deployment and issuer. Fail closed on

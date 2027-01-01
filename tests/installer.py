@@ -340,6 +340,16 @@ echo changed > "$3/current/bin/ahri-tre"
 '''})
         self.cli('--apply', '--client', '1.2.3', error='Activated Client differs')
 
+    def test_workspace_without_matching_skill_is_not_an_installable_layout(self):
+        with tarfile.open(self.tools, 'w') as tar:
+            for name in ['LICENSE', 'VERSION', 'scripts']:
+                tar.add(ROOT / name, arcname=f'{self.tools.stem}/{name}',
+                        filter=lambda entry: None if '__pycache__' in entry.name or
+                        entry.name.endswith('/SKILL.md') else entry)
+        self.doc['workstation']['asset'] = description(self.tools)
+        self.cli('--apply', error='Unexpected workstation archive')
+        self.assertFalse(self.command.exists())
+
     def test_scripts_only_no_native_asset(self):
         self.doc['clients'] = {}
         self.cli('--apply')

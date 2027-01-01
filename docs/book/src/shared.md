@@ -1,10 +1,10 @@
 # Work in a shared native Session
 
-**Experimental, not yet qualified.** The first intended combination is Freehand on WSL2 AMD64. A listed Client, a working skill or an approved Mac package alone does not qualify a harness. Use only with an approved setup. The existing [one-shot workflows](automation.md) and [manual shell](shell.md) are separate routes.
+**Experimental, not yet qualified.** The first intended combination is Freehand 0.2.2 on WSL2 AMD64 with registered Linux Client 0.19.0. A listed Client, a working skill or an approved Mac package alone does not qualify a harness. Use only with an approved setup. The existing [one-shot workflows](automation.md) and [manual shell](shell.md) are separate routes.
 
 ## Decide whether to share
 
-**Same user, same CLI, same authority.** The agent is software you trust under your OS account. It can use your full native CLI, including writes, governance changes your role permits, closing Sessions and signing out. TRE records you as the actor. There is no separate grant, sandbox, timeout or extra approval prompt. Native permissions, confirmations, role separation and [disclosure rules](disclosure.md) still apply. Private login keeps authentication out of normal tool output; it cannot protect a credential from arbitrary software running as you.
+**Same user, same CLI, same authority.** The agent is software you trust under your OS account. Do not copy credentials or private authentication output into the project or model. It can use your full native CLI, including writes, governance changes your role permits, closing Sessions and signing out. TRE records you as the actor. There is no separate grant, sandbox, timeout or extra approval prompt. Native permissions, confirmations, role separation and [disclosure rules](disclosure.md) still apply. Private login keeps authentication out of normal tool output; it cannot protect a credential from arbitrary software running as you.
 
 Your agent can receive all metadata visible to you and complete authorized Low-risk content. Consider where your model provider stores prompts, results and tool history. TRE cannot recall local copies. Choose your account, project and harness accordingly.
 
@@ -30,7 +30,7 @@ Ask: “On `research`, find the visible Studies, then list versions of the visit
 "$TRE_USE" exec research -- --study 'Example Study' dataset list --include-versions --format json
 ```
 
-Check exit status and `ok` on each JSON envelope. Status returns live native `data.session`, including the exact reference in `data.session.session`. The ordinary form binds that opening and supplies `--non-interactive`. Use a unique Study name or serialize the complete `data.studies[i].study.study` reference as one `--study` argument. No manual Session ID or persistent shell variable is required. Catalogue visibility is not permission to read records.
+Use the same local alias you chose at import (replace `research` throughout; the alias need not equal the Datastore key). Check exit status and `ok` on each JSON envelope. Status returns live native `data.session`, including the exact reference in `data.session.session`. The ordinary form binds that opening and supplies `--non-interactive`. Use a unique Study name or serialize the complete `data.studies[i].study.study` reference as one `--study` argument. No manual Session ID or persistent shell variable is required. Catalogue visibility is not permission to read records.
 
 For help, explicit selectors, lifecycle changes or commands that don't accept `--session`, pass literal native arguments:
 
