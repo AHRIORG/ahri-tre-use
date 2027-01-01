@@ -1,7 +1,10 @@
 #!/bin/bash
-# A fresh host filesystem and network namespace, never the user's Client state.
+# Mac: offline fake package in a temporary home. Linux: isolated filesystem and network.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+if [[ $(uname -sm) == 'Darwin arm64' ]]; then
+  exec python3 -IB tests/workspace-macos.py
+fi
 [[ $(uname -sm) == 'Linux x86_64' ]] || exit 0
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT

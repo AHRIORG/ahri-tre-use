@@ -256,12 +256,7 @@ class Workspace:
         child = subprocess.Popen([*self.command, *flags, *args])
         for sig in (signal.SIGHUP, signal.SIGINT, signal.SIGTERM, signal.SIGQUIT):
             signal.signal(sig, lambda number, frame: child.send_signal(number))
-        code = child.wait()
-        if code < 0:
-            if -code not in (signal.SIGKILL, signal.SIGSTOP):
-                signal.signal(-code, signal.SIG_DFL)
-            os.kill(os.getpid(), -code)
-        sys.exit(code)
+        return child.wait()
 
     def connect(self, args):
         require(len(args) == 4 and args[0] == '--datastore' and args[2] == '--execution-profile',
@@ -333,7 +328,7 @@ def main(operation, args):
     elif operation == 'disconnect':
         workspace.disconnect(args)
     elif operation == 'exec':
-        workspace.execute(args)
+        return workspace.execute(args)
     elif operation == 'session-status' and args in ([], ['--format', 'json']):
         result = workspace.status()
         print(json.dumps(result) if args else 'Shared Session live; target verified.')
@@ -344,7 +339,14 @@ def main(operation, args):
 if __name__ == '__main__':
     try:
         with mac_lock():
-            main(sys.argv[1], sys.argv[2:])
+            code = main(sys.argv[1], sys.argv[2:])
+        # A terminating signal skips finally. Release the Mac directory lock
+        # after the child has stopped, before propagating its exit status.
+        if code is not None and code < 0:
+            if -code not in (signal.SIGKILL, signal.SIGSTOP):
+                signal.signal(-code, signal.SIG_DFL)
+            os.kill(os.getpid(), -code)
+        sys.exit(code)
     except Refusal as exc:
         sys.exit(str(exc))
     except BlockingIOError:
