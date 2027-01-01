@@ -52,6 +52,25 @@ python3 -B tests/connection.py
 python3 -B tests/import-refresh.py
 ```
 
+On Apple Silicon, use native Homebrew Python 3.11+ in a persistent virtual
+environment. Run the first two commands **once**, with installation approval,
+using a new directory. In later shells use the environment's interpreter
+directly, or prepend its `bin` directory to `PATH` for `tre-use`. Isolated
+Python does not use packages installed only in the user site directory.
+
+```bash
+/opt/homebrew/bin/python3 -I -m venv "$HOME/.venvs/ahri-tre-use"
+"$HOME/.venvs/ahri-tre-use/bin/python3" -I -m pip install --only-binary=:all: cryptography
+export PATH="$HOME/.venvs/ahri-tre-use/bin:/opt/homebrew/bin:$PATH"
+python3 -I -c 'from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey'
+python3 -B tests/connection.py
+python3 -B tests/import-refresh.py
+bash tests/tre-use-workspace.sh
+```
+
+The Mac workspace fixture checks lock contention and signal propagation only.
+It does not establish [installed agent support](docs/contracts/shared-workspace.md).
+
 The CLI tests use a private temporary home and terminal, disposable signing
 keys, simulated HTTPS and a small C stand-in. They do not check real native
 bootstrap acceptance, registration or an actual site. Never use a real download.

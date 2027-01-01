@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import pty
 import select
+import shlex
 import signal
 import subprocess
 import sys
@@ -34,9 +35,10 @@ ZmFrZQ==
 
 # The synthetic installer emulates only activation and exact-tree verify. No
 # privileged helper, registration, real receipt, daemon or native credentials.
+# Bash 3.2 on macOS does not apply errexit to failed [[ ... ]] commands.
 PRODUCER = '''#!/bin/bash
 set -eu
-[[ $1 == --role && $2 == client && $3 == "$HOME/.local/share/ahri-tre-use/installer/native" ]]
+[[ $1 == --role && $2 == client && $3 == "$HOME/.local/share/ahri-tre-use/installer/native" ]] || exit 1
 root=versions/0123456789abcdef0123456789abcdef
 if [[ $# == 3 ]]; then
   mkdir -p "$3/$root"
@@ -44,14 +46,14 @@ if [[ $# == 3 ]]; then
   ln -s "$root" "$3/current"
   exit
 fi
-[[ $# == 4 && $4 == verify && $(readlink "$3/current") == "$root" ]]
+[[ $# == 4 && $4 == verify && $(readlink "$3/current") == "$root" ]] || exit 1
 for dir in bin lib share; do diff -r "$dir" "$3/$root/$dir"; done
-[[ ! -e $HOME/busy ]]
+[[ ! -e $HOME/busy ]] || exit 1
 echo verified >> "$HOME/verified"
 '''
 CLIENT = '''#!/bin/bash
 set -eu
-[[ $1 == --config && -r $2 && $3 == --non-interactive ]]
+[[ $1 == --config && -r $2 && $3 == --non-interactive ]] || exit 1
 case "${*:4}" in
   'version --format json') echo '{"ok":true,"data":{"program":"ahri-tre","version":"1.2.3","target_platform":"PLATFORM"}}' ;;
   'doctor --strict --format json')
@@ -112,7 +114,10 @@ def b64(raw):
 class Connection(ReleaseFixture):
     def setUp(self):
         super().setUp()
-        (self.stage / 'python3').symlink_to(sys.executable)
+        # A symlink outside a venv loses pyvenv.cfg and its isolated dependencies.
+        python = self.stage / 'python3'
+        python.write_text(f'#!/bin/sh\nexec {shlex.quote(sys.executable)} "$@"\n')
+        python.chmod(0o700)
         suffix, platform = ('dylib', 'aarch64-macos-unix') if HOST_TARGET == MAC else ('so', 'x86_64-linux-unix')
         lib = self.stage / 'fake'
         subprocess.run(['cc', '-shared', '-fPIC', '-x', 'c', '-', '-o', lib], input=LIBRARY, text=True, check=True)
@@ -257,11 +262,17 @@ class Connection(ReleaseFixture):
         self.assertFalse(self.entry.exists())
         self.assertEqual((self.stage / 'requests').read_bytes(), requests)
 
+    def test_interrupt_during_review_preserves_existing_entry(self):
+        self.invoke('import')
+        before = self.snapshot()
+        self.issue([X])
+        self.assertIn('Cancelled. Check tre-use list', self.invoke(ok=False, answer=None))
+        self.assertEqual(before, self.snapshot())
+
     def test_revalidate_after_review(self):
         self.invoke('import')
         before = self.snapshot()
         self.issue([X])
-        self.invoke(ok=False, answer=None)
         self.invoke(ok=False, review=lambda: self.trust.write_text('{}'))
         self.issue([X])
         busy = self.home / 'busy'

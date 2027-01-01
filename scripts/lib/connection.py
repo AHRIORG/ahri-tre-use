@@ -35,7 +35,13 @@ def check(condition, message='Unsafe workstation storage. Check ownership and li
 
 
 def approve(message):
-    check(input(message + ' Type yes to continue: ') == 'yes', 'Cancelled.')
+    # Use Python's interruptible stream read. On Darwin, input() can miss
+    # SIGINT between displaying its prompt and entering the C terminal read.
+    print(message, 'Type yes to continue:', end=' ', flush=True)
+    answer = sys.stdin.readline()
+    if not answer:
+        raise EOFError
+    check(answer.removesuffix('\n') == 'yes', 'Cancelled.')
 
 
 def private(path):
