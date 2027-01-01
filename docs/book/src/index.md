@@ -14,6 +14,8 @@ For agent-led work, see the experimental [shared native Session](shared.md) afte
 
 Coming from **Profile**? Keep the Browser tab open. To return, switch back to your institution’s Browser and choose **Signed-in account → Profile**. If help there is text only, open the handbook supplied by your site separately. You can start here without a selected Datastore, a Study or a download. If you just received a decision, [read the outcome](access.md#after-approval) and [check current permissions](access.md#current-permissions).
 
+**Before you can download a workstation configuration**, you need admission to at least one Datastore. If you’re new and not already admitted, [request access to an existing Study or permission to create Studies](access.md#choose-the-right-request) in the Datastore you need. Wait for **one** of those permissions to be granted. Signing in or submitting a request isn’t enough. You can prepare your computer while you wait.
+
 | What you have | Where to go next |
 | --- | --- |
 | No software | Check [platform support](compatibility.md), prepare [WSL2](wsl.md), then [choose your tools](handoff.md) and [find or install the Client](client.md). |

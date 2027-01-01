@@ -63,6 +63,13 @@ An unavailable list or permission is **unknown**, not a refusal or an empty resu
 
 [Set up your workstation](index.md#workstation-setup) even if you haven't chosen a Datastore or have no Studies. If your Browser shows **Set up your workstation**, look under **Already set up?** for returning-user guidance. You can return to this handbook directly if Profile has no help link.
 
+**Get access before you download.** If you haven’t already been admitted to the Datastore, [choose the request that matches your work](#choose-the-right-request):
+
+- To work on an existing Study, wait until you’re **granted access to that Study**.
+- To start a new Study, wait until you’re **granted Study creation permission**. You don’t need access to an existing Study as well.
+
+Either grant normally admits you to that Datastore. A pending request does not. If your site has already admitted you separately, you don’t need to request an unrelated permission just to download settings. The file itself grants no access.
+
 For **v0.19.0**, personal downloads are disabled. [Ask for administrator settings](inventory.md#administrator-settings). Personalised downloads are required for the upcoming v0.19.1 release, and intended to be available by default unless the administrator disables them. If you are signed in and admitted, **Profile → Workstation configuration** may offer a personal file. Follow the conditional development guidance for [first import](inventory.md#import-settings) or [refresh of a signed entry](inventory.md#refresh-settings). A missing option doesn't tell you why, or mean you were denied access. If the service reports temporary unavailability, check again later or ask the site team for the approved alternative.
 
 [Troubleshoot a missing or interrupted download](help.md#configuration-recovery). When finished in the Browser, choose **Sign out**. If you also used a Client, [end that Session and sign out separately](cleanup.md).

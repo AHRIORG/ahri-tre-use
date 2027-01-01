@@ -17,7 +17,7 @@ For all cases, if the next step is unclear or doesn't work, [ask for help safely
 | What you see | What to do |
 | --- | --- |
 | No download action | This doesn't establish a denial. A disabled service can remove the action while setup help remains. For a new manual setup use the site's [administrator route](inventory.md#administrator-settings). For a signed entry, keep it intact and ask about service availability; don’t replace it manually. Don't ask for privileged access. |
-| No eligible Datastores | The service returned an empty offer. Check the account and [current permissions](access.md#current-permissions); ask about admission, profiles and site eligibility. Keep existing settings. |
+| No eligible Datastores | Check that you used the right ORCID account. If you’re not yet admitted, [request Study access or Study creation permission](access.md#choose-the-right-request) in the intended Datastore. Wait for the grant, then reload the list in Profile. If you already have a grant, [check current permissions](access.md#current-permissions) and ask the site team to check admission and eligible profiles. Keep existing settings. |
 | Temporarily unavailable or too many requests | Wait for the service or ready announcement. There is no automatic retry; closing tabs won’t immediately release offers. Use **Refresh session** when offered, or reload choices manually when ready. Don't keep opening tabs. |
 | Browser login expired or account changed | Sign in again, verify the ORCID iD and start a new selection. Don't reuse choices from the old login. |
 | Offer expired | **Refresh choices**, recheck every selection, then press **Download workstation configuration** separately. The two-minute offer isn't a file. |

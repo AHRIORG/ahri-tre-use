@@ -204,6 +204,8 @@ A physical Client change matters even at the same version: the saved entry point
 
 ### In the Browser
 
+**Before downloading:** For each Datastore you want to include, you must already be admitted. If you aren’t, [request Study access or Study creation permission](access.md#choose-the-right-request) there and wait for the grant. Either is sufficient to establish admission; you don’t need both. Then return to Profile with the same ORCID account.
+
 1. [Sign in](access.md#sign-in-to-the-browser). Open **Signed-in account → Profile**, verify your ORCID iD and open **Workstation configuration**. Compare the displayed Browser HTTPS origin with the address your site provided independently. No selected Datastore is needed. No separate download approval is needed. An administrator can disable downloads. Eligibility depends on current Datastore admission, site policy, readiness and an allowed profile, not a minimum number of Studies. If unavailable, [check the site options](help.md#configuration-recovery).
 2. Select **1–128** eligible Datastores for this Deployment. For identical names, compare the displayed UUIDs with the site team. Don't guess by order. This selection doesn't switch the Datastore you're browsing.
 3. The offer expires after **120 seconds**. Download can pause a little earlier. Choose **Refresh choices** when prompted. Checks survive only if the login, revision and every selected ID and label still match. Review the selection and count again. This button doesn't download a file or refresh your inventory.
