@@ -97,6 +97,40 @@ The default requires four assets from one invocation, not two combined reports.
 The reviewer does not contact the producer or verify attestations itself.
 Never retry a failed handoff as a published snapshot.
 
+### Private owner-built Mac verification
+
+The authorised Mac owner is trusted to build the reviewed source and sign
+it. No second human observer is required. Obtain the owner's confirmation
+through the existing authenticated private channel: exact clean `main` SHA,
+version, build and signing invocation, seal, expected Developer ID leaf/team
+and policy digest, accepted Apple job/ZIP/log, owner provenance digest and both
+final names, sizes and SHA-256 values. Keep the evidence private. The unsigned
+journal alone does not authenticate the builder.
+
+Independently authenticate the private `macos-client-rehearsal.yml` dispatch
+on that SHA by the authorised owner, **`owner-signed` mode only**, exact run
+and attempt 1. The build job must be skipped. Both macos-15 and macos-26 must
+pass signature, native compatibility, integrity and cleanup checks on this
+pair. GitHub did not build it. Require both job summaries to give the same
+report SHA-256 (`expected_digest`) before accepting the owner's reconciled
+report. Confirm patch and update status separately. Do not take expectations
+from the download or infer successful jobs from a digest.
+
+Transfer the pair and report privately using the staging rules above. Use
+this offline preflight and the producer's static archive audit on WSL:
+
+```bash
+python3 -I tools/review-client-release.py "$stage" "$version" "$revision" \
+  --target aarch64-apple-darwin --handoff "$report" --report-sha256 "$expected_digest" \
+  --expected-invocation "https://github.com/AHRIORG/ahri-tre-rs/actions/runs/$run_id/attempts/1" \
+  --mac-policy-sha256 "$policy_sha" --mac-owner-sha256 "$proof_sha"
+```
+
+Both Mac flags are mandatory for this route. A build report, adjacent checksum,
+rehearsal, draft or published snapshot cannot replace this check. Do not drop
+flags on refusal. Require `owner-built, hosted compatibility review` in the result.
+The native and publication gates below still apply.
+
 ### Published stable producer snapshot
 
 Use a private, trusted release machine with GitHub CLI read access. Review the
@@ -138,7 +172,7 @@ platform libraries, dependency reports, notices and candidate SPDX identity.
 It rejects rehearsal packages even when the build profile is `release`. Retain
 the full producer audit separately; these checks do not establish licence
 coverage or prove runtime behaviour. Run `python3 tests/client-release.py`
-with synthetic fixtures to exercise both modes.
+with synthetic fixtures to exercise all input modes.
 
 Only `ahri-tre` and `ahri-tred` are expected in `bin/`. An installer that
 selects a Client role at install time does **not** make a mixed archive suitable
@@ -168,6 +202,13 @@ separately. Do not select development artifacts or relax installer checks.
 
 ## Separate publication decision
 
+The authorised release owner may also be the designated catalogue key
+custodian. One explicit distribution decision can cover multiple qualified
+platforms and the exact catalogue update. No second approver is required by
+this process. Technical success, Apple signing and approval to distribute are
+separate matters. This does not replace redistribution clearance or applicable
+Governance and Security review.
+
 1. Review **every** file, not just `bin/`: installer behaviour, libraries,
    schemas, licences, dependency notices, SBOM, build paths and private material.
    The preflight checks structure, not software behaviour or legal clearance.
@@ -185,18 +226,20 @@ separately. Do not select development artifacts or relax installer checks.
    require Apple Developer ID signing, notarisation and Gatekeeper checks on
    the final build. **Stop** for any target without its results, current
    provenance and recorded redistribution and disclosure decisions for every
-   shipped file. Obtain separate explicit release-owner approval before
-   promotion. A successful technical review cannot stand in for it.
+   shipped file. Before promotion record approval of the exact assets and
+   proposed catalogue, including sequence and expiry. Any changed inputs
+   require renewed review and approval.
 4. For independent releases, publish each approved unchanged archive and
    sidecar under `client-vVERSION-TARGET`. Keep shared `client-vVERSION` for
    releases published together. Never amend an immutable release. Do not mark
    Client releases as GitHub's Latest: the handbook workflow expects the latest
    release to be a workstation `vVERSION` tag. Verify anonymous retrieval of
    every listed archive and sidecar against the reviewed identities. Only then
-   may the institutional custodian sign a higher-sequence catalogue with the
+   may the custodian locally sign a higher-sequence catalogue with the
    exact producer revision and approved targets' tar sizes and digests. Keep
    the version's revision and tag layout fixed. No private evidence or sidecar
-   fields belong in the catalogue.
+   fields belong in the catalogue. Publish the catalogue and signature together
+   and verify the public result. Stop on any mismatch.
    Withdraw a target by omission at a higher sequence; omit the version if
    none remain. Test changed bytes, missing target, rollback and withdrawal
    refusals. Deployment trust, Client pins and connection export are separate

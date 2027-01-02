@@ -245,6 +245,52 @@ class CandidateReview(unittest.TestCase):
                     self.command(folder, *args, *options)
                     path.write_bytes(data)
 
+    def test_owner_signed_pair_requires_distinct_authenticated_verification(self):
+        self.single_target(MAC)
+        run = 'https://github.com/AHRIORG/ahri-tre-rs/actions/runs/42/attempts/1'
+        flags = ['--mac-policy-sha256', 'a' * 64, '--mac-owner-sha256', 'b' * 64]
+        target = ['--target', MAC]
+        self.doc['invocation'] = run
+        build = self.doc.copy()
+        images = ['bin/ahri-tre', 'bin/ahri-tred', 'lib/libcrypto.3.dylib', 'lib/libssl.3.dylib',
+                  'lib/libduckdb.dylib', 'lib/libahri_tre_ffi_c.dylib']
+        self.doc.update(workflow='AHRIORG/ahri-tre-rs/.github/workflows/macos-client-rehearsal.yml',
+                        verification='owner-signed', cdhashes=dict.fromkeys(images, 'c' * 40),
+                        policy_sha256=flags[1], owner_record_sha256=flags[3])
+
+        def inputs(doc, expected=run):
+            return self.arguments(json.dumps(doc).encode())[:-1] + [expected]
+
+        args = inputs(self.doc)
+        result = self.command(self.private, *target, *args, *flags, success=True)
+        self.assertIn('owner-built, hosted compatibility review', result.stdout)
+        for partial in ([], flags[:2], flags[2:], flags + flags[:2]):
+            self.command(self.private, *target, *args, *partial)
+        self.command(self.private, *target, *args[2:], *flags)
+        self.command(self.private, *target, *args[:2], *args[4:], *flags)
+        self.command(self.flat, *target, *flags)
+        self.command(self.private, *args, *flags)
+        self.command(self.private, '--target', LINUX, *args, *flags)
+        self.command(self.private, *target, *inputs(build), *flags)
+        for change in (dict(workflow=build['workflow']), dict(workflow='other'), dict(verification='rehearsal'),
+                       dict(revision='c' * 40), dict(policy_sha256='0' * 64), dict(owner_record_sha256='0' * 64),
+                       dict(invocation=run.replace('42', '43')), dict(cdhashes={}), dict(promotion_authorized=True)):
+            self.command(self.private, *target, *inputs(dict(self.doc, **change)), *flags)
+        for wrong in (run[:-1] + '2', run.replace('ahri-tre-rs', 'other')):
+            self.command(self.private, *target, *inputs(dict(self.doc, invocation=wrong), wrong), *flags)
+        args = inputs(self.doc)
+        for path in (self.private / ('workstation-' + MAC)).iterdir():
+            raw = path.read_bytes()
+            path.write_bytes(b'!' + raw[1:])
+            self.command(self.private, *target, *args, *flags)
+            path.write_bytes(raw)
+        files = self.files[MAC]
+        manifest = json.loads(files[SHARE + 'manifest.json'])
+        manifest['compatibility']['rehearsal'] = True
+        files[SHARE + 'manifest.json'] = json.dumps(manifest).encode()
+        self.write_assets()
+        self.command(self.private, *target, *inputs(self.doc), *flags)
+
     def test_independent_inputs_and_no_staging_import(self):
         (self.stage / 'install.py').write_text('raise AssertionError("PRIVATE")')
         self.command(self.private, *self.arguments(), success=True)

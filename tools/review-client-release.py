@@ -26,6 +26,9 @@ SUPPORT = re.compile(
 
 
 WORKFLOW = 'AHRIORG/ahri-tre-rs/.github/workflows/workstation-client.yml'
+MAC_WORKFLOW = 'AHRIORG/ahri-tre-rs/.github/workflows/macos-client-rehearsal.yml'
+MAC_IMAGES = CLIENT | {'lib/libcrypto.3.dylib', 'lib/libssl.3.dylib', 'lib/libduckdb.dylib',
+                       'lib/libahri_tre_ffi_c.dylib'}
 
 
 class Refusal(ValueError):
@@ -74,16 +77,26 @@ def published(directory, version, names):
     return assets
 
 
-def handoff(directory, version, revision, pairs, report, report_sha256, invocation):
-    # This compares an independently authenticated post-attestation report. It
+def handoff(directory, version, revision, pairs, report, report_sha256, invocation, mac_policy, mac_owner):
+    # This compares an independently authenticated verifier report. It
     # cannot authenticate a digest supplied alongside an untrusted download.
     require(directory.resolve() not in report.resolve().parents, 'report must be separate')
     raw = limited(report, 65536)
     require(hashlib.sha256(raw).hexdigest() == report_sha256, 'handoff digest mismatch')
     doc = json.loads(raw.decode('utf-8'), object_pairs_hook=unique)
-    require(isinstance(doc, dict) and set(doc) == {'revision', 'version', 'workflow', 'invocation',
-                                                  'assets', 'promotion_authorized'}, 'invalid handoff fields')
-    require(doc['revision'] == revision and doc['version'] == version and doc['workflow'] == WORKFLOW
+    fields = {'revision', 'version', 'workflow', 'invocation', 'assets', 'promotion_authorized'}
+    workflow = WORKFLOW
+    if mac_policy is not None:
+        workflow = MAC_WORKFLOW
+        fields |= {'verification', 'policy_sha256', 'owner_record_sha256', 'cdhashes'}
+        require(re.fullmatch(r'https://github\.com/AHRIORG/ahri-tre-rs/actions/runs/[1-9][0-9]*/attempts/1', invocation)
+                and doc['verification'] == 'owner-signed' and doc['policy_sha256'] == mac_policy
+                and doc['owner_record_sha256'] == mac_owner and isinstance(doc['cdhashes'], dict)
+                and doc['cdhashes'].keys() == MAC_IMAGES
+                and all(re.fullmatch('[a-f0-9]{40}', h) for h in doc['cdhashes'].values()),
+                'incorrect Mac verification evidence')
+    require(isinstance(doc, dict) and set(doc) == fields, 'invalid handoff fields')
+    require(doc['revision'] == revision and doc['version'] == version and doc['workflow'] == workflow
             and invocation.strip() and invocation.isprintable() and doc['invocation'] == invocation
             and doc['promotion_authorized'] is False, 'incorrect handoff identity or authority')
     require(isinstance(doc['assets'], list) and len(doc['assets']) == 2 * len(pairs),
@@ -166,7 +179,8 @@ def _inspect(stream, stem, version, target, revision, *, candidate):
             candidate['candidate_materials'](manifest, files, open_member, version, revision, target)
 
 
-def review(directory, version, revision, *, target=None, report=None, report_sha256=None, invocation=None):
+def review(directory, version, revision, *, target=None, report=None, report_sha256=None, invocation=None,
+           mac_policy=None, mac_owner=None):
     require(re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version), 'expected an exact stable version')
     require(re.fullmatch('[0-9a-f]{40}', revision), 'expected the full source commit')
     require(not directory.is_symlink() and directory.is_dir(), 'expected a staging directory')
@@ -174,13 +188,16 @@ def review(directory, version, revision, *, target=None, report=None, report_sha
     private = report is not None
     require(all(x is not None for x in inputs) or all(x is None for x in inputs), 'incomplete handoff options')
     require(target is None or target in TARGETS, 'unknown review target')
+    if mac_policy is not None or mac_owner is not None:
+        require(private and target == TARGETS[1] and all(re.fullmatch('[a-f0-9]{64}', h or '')
+                for h in (mac_policy, mac_owner)), 'expected independent Mac handoff inputs')
     targets = TARGETS if target is None else (target,)
     pairs = {}
     for platform in targets:
         name = f'ahri-tre-{version}-{platform}.tar'
         pairs[platform] = (name, name + '.sha256')
     if private:
-        assets = handoff(directory, version, revision, pairs, *inputs)
+        assets = handoff(directory, version, revision, pairs, *inputs, mac_policy, mac_owner)
     else:
         assets = published(directory, version, [n for pair in pairs.values() for n in pair])
     # Resolve from the trusted checkout, never the candidate or current directory.
@@ -192,6 +209,8 @@ def review(directory, version, revision, *, target=None, report=None, report_sha
                 require(checksum.read(1025) == f'{assets[name][1]}  {name}\n'.encode(), 'checksum or filename mismatch')
             _inspect(stream, name[:-4], version, platform, revision, candidate=policy)
     scope = 'Both targets' if target is None else target
+    if mac_policy is not None:
+        scope += ' (owner-built, hosted compatibility review)'
     print(f'{scope} passed offline preflight only. Redistribution and promotion are not authorized.')
     return 0
 
@@ -210,15 +229,20 @@ if __name__ == '__main__':
     parser.add_argument('--handoff', type=Path, action='append', help='private report outside the staging directory')
     parser.add_argument('--report-sha256', action='append', help='independently authenticated digest of the exact report bytes')
     parser.add_argument('--expected-invocation', action='append', help='independently verified producer invocation')
+    parser.add_argument('--mac-policy-sha256', action='append', help='reviewed Developer ID policy digest')
+    parser.add_argument('--mac-owner-sha256', action='append', help='authenticated owner provenance digest')
     args = parser.parse_args()
-    options = (args.target, args.handoff, args.report_sha256, args.expected_invocation)
+    options = (args.target, args.handoff, args.report_sha256, args.expected_invocation,
+               args.mac_policy_sha256, args.mac_owner_sha256)
     if any(value and len(value) != 1 for value in options):
         parser.error('repeated option')
     try:
         sys.exit(review(args.directory, args.version, args.revision,
                         target=args.target and args.target[0], report=args.handoff and args.handoff[0],
                         report_sha256=args.report_sha256 and args.report_sha256[0],
-                        invocation=args.expected_invocation and args.expected_invocation[0]))
+                        invocation=args.expected_invocation and args.expected_invocation[0],
+                        mac_policy=args.mac_policy_sha256 and args.mac_policy_sha256[0],
+                        mac_owner=args.mac_owner_sha256 and args.mac_owner_sha256[0]))
     except Refusal as error:
         sys.exit(f'BLOCKED: {error}')
     except (ValueError, KeyError, TypeError, AttributeError, IndexError, OSError, RuntimeError,
