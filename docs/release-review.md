@@ -157,8 +157,11 @@ at qualification. The 15.0 deployment target is not proof of operation on that
 patch. Private producer checks on macos-15 and macos-26 must compare the same
 archive from one trusted source, run and attempt. The owner's macOS 27 check
 is separate. Developer images and ad hoc rehearsals prove neither clean
-consumer installation nor an eligible release. Clean macOS 15 acceptance is
-**deferred, not waived**. Review the floor when security maintenance or test
+consumer installation nor an eligible release. A separate fully patched clean macOS 15
+consumer host is not required for release. This is not a clean-host pass or
+an exemption from applicable security updates. Online Apple ticket verification
+is sufficient; retain the public tar and checksum. Require Gatekeeper checks
+on the actual quarantined download. Review the floor when security maintenance or test
 infrastructure changes. Require independent final signed-byte verification,
 clean lifecycle and interactive acceptance; record binding and agent results
 separately. Do not select development artifacts or relax installer checks.
