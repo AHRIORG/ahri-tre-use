@@ -2,6 +2,10 @@
 
 **Offline preparation only.** Native Client qualification would not by itself establish [shared agent](shared.md) acceptance on Apple Silicon. The first signed catalogue has no Apple Silicon Client. A successful tool check does not change that. For live work ask IT for an approved workstation; do not install a Linux or unofficial Mac package. On Windows, follow [Windows with WSL2](wsl.md) instead.
 
+**Mac Client support policy:** Apple Silicon Macs running macOS 15 Sequoia or later, with current applicable security updates.
+
+This excludes Intel Macs. In **Apple menu → About This Mac**, check your macOS version. Check **System Settings → General → Software Update** with IT for applicable security updates. The 15.0 build target is not a recommendation to use an unpatched Mac. Meeting the policy does not mean a Client is available or that every system version has been tested.
+
 ## Open a Bash terminal
 
 Press **Command–Space**, type **Terminal** and press **Return**. In the window that opens, type each command and press **Return**:

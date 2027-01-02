@@ -11,6 +11,8 @@
 | First catalogue | `x86_64-unknown-linux-gnu` | No approved target |
 | Local checks | Standalone installation needs active systemd and temporary `/run`; Bubblewrap must create isolated environments | Offline preparation only; native registration and idle checks are development guidance |
 
+**Mac Client support policy:** Apple Silicon Macs running macOS 15 Sequoia or later, with current applicable security updates.
+
 A matching processor or successful dependency check is not approval. These steps don't cover native Windows, Windows on Arm or Intel Macs. For an unsupported computer ask IT about an approved workstation. Research tasks don't need SSH or a TRE administrator account.
 
 ## Workstation and Client versions

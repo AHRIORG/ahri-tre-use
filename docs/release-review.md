@@ -148,6 +148,21 @@ or publish an administration installer to work around the packaging boundary.
 The producer must support the Client install, registration, upgrade and removal
 procedures with the approved distribution channel.
 
+## Apple Silicon acceptance boundary
+
+**Policy:** Apple Silicon Macs running macOS 15 Sequoia or later, with current applicable security updates.
+
+Record actual patch, build, architecture and applicable security update status
+at qualification. The 15.0 deployment target is not proof of operation on that
+patch. Private producer checks on macos-15 and macos-26 must compare the same
+archive from one trusted source, run and attempt. The owner's macOS 27 check
+is separate. Developer images and ad hoc rehearsals prove neither clean
+consumer installation nor an eligible release. Clean macOS 15 acceptance is
+**deferred, not waived**. Review the floor when security maintenance or test
+infrastructure changes. Require independent final signed-byte verification,
+clean lifecycle and interactive acceptance; record binding and agent results
+separately. Do not select development artifacts or relax installer checks.
+
 ## Separate publication decision
 
 1. Review **every** file, not just `bin/`: installer behaviour, libraries,
