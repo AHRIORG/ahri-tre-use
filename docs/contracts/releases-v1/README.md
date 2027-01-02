@@ -9,6 +9,13 @@ public key. The pin alone does not approve a catalogue, Client or connection. Th
 [example](catalogue.example.json) is synthetic, expired and deliberately unsigned.
 Do not publish it or use it as an allowlist.
 
+Client versions are independent of Server, administration and workstation tools.
+Equal numbers imply neither common source, timing nor compatibility. Client
+0.19.1 is reserved for Apple Silicon, **not approved by this reservation**.
+If qualified, add it under its own revision and `per-target` tag without
+changing Linux 0.19.0, its revision, tag, eligibility or bytes. A workflow run
+is build evidence, not a Client version or a catalogue sequence.
+
 ## Two independent decisions
 
 The [connection package](../connection-v1/README.md) can request a specific

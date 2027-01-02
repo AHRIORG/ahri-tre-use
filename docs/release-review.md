@@ -101,15 +101,25 @@ Never retry a failed handoff as a published snapshot.
 
 The authorised Mac owner is trusted to build the reviewed source and sign
 it. No second human observer is required. Obtain the owner's confirmation
-through the existing authenticated private channel: exact clean `main` SHA,
-version, build and signing invocation, seal, expected Developer ID leaf/team
+through the existing authenticated private channel: independently approved
+full candidate SHA on locked `refs/heads/release/client-macos-0.19.1`, clean
+Client 0.19.1 checkout, build and signing invocation, seal, expected Developer ID leaf/team
 and policy digest, accepted Apple job/ZIP/log, owner provenance digest and both
 final names, sizes and SHA-256 values. Keep the evidence private. The unsigned
 journal alone does not authenticate the builder.
 
 Independently authenticate the private `macos-client-rehearsal.yml` dispatch
-on that SHA by the authorised owner, **`owner-signed` mode only**, exact run
-and attempt 1. The build job must be skipped. Both macos-15 and macos-26 must
+on that protected ref by the authorised owner. Recheck effective protection,
+trusted workflow code, owner ID and restricted `MAC_CLIENT_CANDIDATE_SHA` against
+independent records. Require branch tip, dispatch input, workflow and checkout
+SHAs and signed source all equal, not the current main tip. Stop on movement or
+uncertainty. Require **`owner-signed` mode only**, exact run
+and attempt 1. The build job must be skipped. Match the successful
+Ubuntu transfer's authenticated GHCR manifest and single immutable same-run
+artifact ID to both receipts. These checks stay outside the common report.
+Complete final review less than 24 hours after the original ACCEPT-LOG challenge;
+SIGN to initial submission must still be under 24 hours. Apple may take days.
+On expiry hold the original evidence; do not restart the journal. Both macos-15 and macos-26 must
 pass signature, native compatibility, integrity and cleanup checks on this
 pair. GitHub did not build it. Require both job summaries to give the same
 report SHA-256 (`expected_digest`) before accepting the owner's reconciled
@@ -208,6 +218,13 @@ platforms and the exact catalogue update. No second approver is required by
 this process. Technical success, Apple signing and approval to distribute are
 separate matters. This does not replace redistribution clearance or applicable
 Governance and Security review.
+
+Serialise catalogue updates with workstation and other Client publications.
+Start from the latest independently verified signed state and history, not a
+saved proposal. Preserve unrelated entries including Linux Client 0.19.0.
+Reserve no sequence. Recheck immediately before signing; if the base changed,
+stop, rebuild the proposal and renew exact approval. A Mac-only addition uses
+`client-v0.19.1-aarch64-apple-darwin`, not a change to the Linux release.
 
 1. Review **every** file, not just `bin/`: installer behaviour, libraries,
    schemas, licences, dependency notices, SBOM, build paths and private material.

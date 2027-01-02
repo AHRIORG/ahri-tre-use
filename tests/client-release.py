@@ -115,6 +115,8 @@ class ReleaseReview(unittest.TestCase):
 
 
 class CandidateReview(unittest.TestCase):
+    version = '1.2.3'
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -131,11 +133,11 @@ class CandidateReview(unittest.TestCase):
 
     def write_assets(self, change_sidecar=None):
         self.doc['assets'] = []
-        release = dict(tag_name='v1.2.3', draft=False, prerelease=False, assets=[])
+        release = dict(tag_name='v' + self.version, draft=False, prerelease=False, assets=[])
         for target, files in self.files.items():
             folder = self.private / ('workstation-' + target)
             folder.mkdir(parents=True, exist_ok=True)
-            path = folder / f'ahri-tre-1.2.3-{target}.tar'
+            path = folder / f'ahri-tre-{self.version}-{target}.tar'
             with tarfile.open(path, 'w') as tar:
                 for name, data in files.items():
                     item = tarfile.TarInfo(path.stem + '/' + name)
@@ -160,7 +162,7 @@ class CandidateReview(unittest.TestCase):
                 '--expected-invocation', 'PRIVATE-invocation']
 
     def command(self, folder, *args, success=False):
-        result = subprocess.run([sys.executable, '-I', CHECK, folder, '1.2.3', COMMIT, *args],
+        result = subprocess.run([sys.executable, '-I', CHECK, folder, self.version, COMMIT, *args],
                                 cwd=self.stage, capture_output=True, text=True)
         self.assertNotIn('PRIVATE', result.stdout + result.stderr)
         self.assertNotIn(str(self.stage), result.stdout + result.stderr)
@@ -178,7 +180,7 @@ class CandidateReview(unittest.TestCase):
         self.command(self.flat)
 
     def single_target(self, target):
-        self.files = {target: candidate_files(target, COMMIT)}
+        self.files = {target: candidate_files(target, COMMIT, version=self.version)}
         self.private = self.stage / target
         self.flat = self.stage / ('published-' + target)
         self.flat.mkdir()
@@ -246,6 +248,7 @@ class CandidateReview(unittest.TestCase):
                     path.write_bytes(data)
 
     def test_owner_signed_pair_requires_distinct_authenticated_verification(self):
+        self.version = self.doc['version'] = '0.19.1'
         self.single_target(MAC)
         run = 'https://github.com/AHRIORG/ahri-tre-rs/actions/runs/42/attempts/1'
         flags = ['--mac-policy-sha256', 'a' * 64, '--mac-owner-sha256', 'b' * 64]

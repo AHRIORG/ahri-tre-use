@@ -271,6 +271,27 @@ class Install(ReleaseFixture):
         self.assertEqual(select(self.doc, HOST_TARGET, '1.2.3'), first)
         self.assertEqual(select(self.doc, other, '1.2.3')[0], f'client-v1.2.3-{other}')
 
+    def test_independent_client_versions_do_not_replace_or_substitute(self):
+        select = runpy.run_path(str(ROOT / 'install.py'))['select']
+        assets = self.client['targets']
+        self.doc['clients'] = {'0.19.0': dict(revision='b' * 40, tag_layout='per-target',
+                                             targets={LINUX: assets[LINUX]})}
+        linux = select(self.doc, LINUX, '0.19.0')
+        tools = select(self.doc, LINUX, None)
+        self.doc['sequence'] += 1
+        self.doc['clients']['0.19.1'] = dict(revision='c' * 40, tag_layout='per-target', targets={MAC: assets[MAC]})
+        self.assertEqual(select(self.doc, LINUX, None), tools)
+        self.assertEqual(select(self.doc, LINUX, '0.19.0'), linux)
+        for target, version, revision, other in [(LINUX, '0.19.0', 'b' * 40, '0.19.1'),
+                                                  (MAC, '0.19.1', 'c' * 40, '0.19.0')]:
+            self.assertEqual(select(self.doc, target, version),
+                             (f'client-v{version}-{target}', f'ahri-tre-{version}-{target}', assets[target], revision))
+            with self.assertRaisesRegex(ValueError, 'No substitution'):
+                select(self.doc, target, other)
+            if target == HOST_TARGET:
+                self.assertIn(f'ahri-tre-{version}-{target}.tar', self.cli('--client', version))
+                self.cli('--client', other, error='No substitution')
+
     def test_target_withdrawal_prevents_download_and_rollback(self):
         removed = self.client['targets'].pop(HOST_TARGET)
         self.doc['sequence'] = 2
